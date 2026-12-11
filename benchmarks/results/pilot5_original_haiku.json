@@ -1,0 +1,115 @@
+{
+ "experiment": "pilot5 (original BIRD Mini-Dev SQLite release), arms A vs D",
+ "model_id": "claude-haiku-5-5",
+ "effort": "medium",
+ "note": "5-question pilot covering 3 of 11 databases; not a benchmark result, do not extrapolate accuracy",
+ "subset_manifest": "benchmarks/manifests/bird_subsets_original.json",
+ "subset_sha256": "30135bd464d54aa466bcdb07053000853a5fa9dd8ebe971b604937d12e006087",
+ "commands": [
+  "MODEL_PROVIDER=anthropic MODEL_ID=claude-haiku-5-5 MODEL_EFFORT=medium uv run python -m benchmarks.runner --arm A --split pilot5 --run-name pilot5_A_haiku --max-cost 0.50",
+  "MODEL_PROVIDER=anthropic MODEL_ID=claude-haiku-5-5 MODEL_EFFORT=medium uv run python -m benchmarks.runner --arm D --split pilot5 --run-name pilot5_D_haiku --max-cost 0.50"
+ ],
+ "arms": {
+  "A": {
+   "official_ex_pct": 60.0,
+   "reconciled": true,
+   "n": 5,
+   "valid_sql_rate": 1.0,
+   "model_calls": 5,
+   "cost_usd_total": 0.004626,
+   "cost_usd_per_question_mean": 0.000925,
+   "input_tokens": 22767,
+   "output_tokens": 4698,
+   "thinking_tokens": 3059,
+   "latency_ms_p50": 6202.0,
+   "per_case": {
+    "40": {
+     "ex": 1,
+     "schema_tokens_exact": 2917,
+     "model_calls": 1,
+     "cost_usd": 0.0007806
+    },
+    "83": {
+     "ex": 1,
+     "schema_tokens_exact": 2917,
+     "model_calls": 1,
+     "cost_usd": 0.0009539
+    },
+    "358": {
+     "ex": 1,
+     "schema_tokens_exact": 4592,
+     "model_calls": 1,
+     "cost_usd": 0.0006405
+    },
+    "402": {
+     "ex": 0,
+     "schema_tokens_exact": 4592,
+     "model_calls": 1,
+     "cost_usd": 0.0013281
+    },
+    "587": {
+     "ex": 0,
+     "schema_tokens_exact": 2715,
+     "model_calls": 1,
+     "cost_usd": 0.0009226
+    }
+   }
+  },
+  "D": {
+   "official_ex_pct": 40.0,
+   "reconciled": true,
+   "n": 5,
+   "valid_sql_rate": 1.0,
+   "model_calls": 5,
+   "cost_usd_total": 0.003199,
+   "cost_usd_per_question_mean": 0.00064,
+   "input_tokens": 10097,
+   "output_tokens": 4378,
+   "thinking_tokens": 2904,
+   "latency_ms_p50": 6613.7,
+   "per_case": {
+    "40": {
+     "ex": 1,
+     "schema_tokens_exact": 771,
+     "model_calls": 1,
+     "cost_usd": 0.000452
+    },
+    "83": {
+     "ex": 0,
+     "schema_tokens_exact": 752,
+     "model_calls": 1,
+     "cost_usd": 0.0008374
+    },
+    "358": {
+     "ex": 1,
+     "schema_tokens_exact": 1265,
+     "model_calls": 1,
+     "cost_usd": 0.0003033
+    },
+    "402": {
+     "ex": 0,
+     "schema_tokens_exact": 913,
+     "model_calls": 1,
+     "cost_usd": 0.0008182
+    },
+    "587": {
+     "ex": 0,
+     "schema_tokens_exact": 1362,
+     "model_calls": 1,
+     "cost_usd": 0.0007878
+    }
+   }
+  }
+ },
+ "schema_token_reduction_pct": {
+  "per_id": [
+   73.6,
+   74.2,
+   72.5,
+   80.1,
+   49.8
+  ],
+  "median": 73.6,
+  "tokenizer": "Anthropic count_tokens (claude-haiku-5-5)"
+ }
+}
