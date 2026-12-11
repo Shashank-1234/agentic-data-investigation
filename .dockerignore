@@ -1,0 +1,8 @@
+.git
+.venv
+data
+runs
+**/__pycache__
+.env
+*.sqlite
+web/node_modules

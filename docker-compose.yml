@@ -1,0 +1,43 @@
+# Demo stack: PostgreSQL (synthetic data only) + API/UI. Benchmarks run locally on SQLite
+# fixtures and are never exposed. Secrets come from .env (see .env.example), never from git.
+services:
+  db:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?set PG_ADMIN_PASSWORD in .env}
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d demo"]
+      interval: 2s
+      retries: 30
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  setup:
+    build: .
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      PG_ADMIN_DSN: postgresql://postgres:${PG_ADMIN_PASSWORD}@db:5432/demo
+      DEMO_PG_RO_PASSWORD: ${DEMO_PG_RO_PASSWORD:?set DEMO_PG_RO_PASSWORD in .env}
+    command: ["sh", "-c", "python fixtures/commerce/generate.py --out data/fixtures/commerce && python -m fixtures.commerce.pg_setup"]
+    restart: "no"
+
+  api:
+    build: .
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      DEMO_REGISTRY: /app/config/demo_registry.postgres.yaml
+      DEMO_PG_DSN: postgresql://analyst_ro:${DEMO_PG_RO_PASSWORD}@db:5432/demo
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MODEL_ID: ${MODEL_ID:-claude-opus-5-5}
+      MODEL_EFFORT: ${MODEL_EFFORT:-medium}
+      EMBEDDER: hashing
+      HOST: 0.0.0.0
+      APP_DATA_DIR: /app/runs/app
+    ports: ["127.0.0.1:8000:8000"]
+    command: ["bi", "serve"]
+
+volumes:
+  pgdata:
