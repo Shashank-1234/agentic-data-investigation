@@ -1,0 +1,10 @@
+# Provider list prices used ONLY for cost estimates in run reports (USD per 1M tokens).
+# Source: Anthropic model table as cached 2026-11-03 in the Claude API reference used at build
+# time; verify current rates at https://platform.claude.com/docs/en/about-claude/pricing before
+# relying on these numbers. Unknown models produce cost=null, never a guessed number.
+source: "Anthropic Claude API model table (cached 2026-11-03), retrieved 2026-12-10"
+models:
+  claude-opus-5-5: {input: 4.00, output: 20.00}
+  claude-sonnet-5-5: {input: 2.00, output: 10.00}
+  claude-haiku-5-5: {input: 0.10, output: 0.50}
+  fake-model: {input: 0.0, output: 0.0}
