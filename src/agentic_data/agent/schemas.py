@@ -42,8 +42,13 @@ ClaimSpec.model_rebuild()
 class PlannerDecision(BaseModel):
     action: Literal["query", "clarify", "finish", "incomplete"]
     rationale: str = Field(description="Short observable reason; not private reasoning")
-    subquestion: str | None = Field(default=None, description="For action=query: the analytical subquestion")
-    resolves: str | None = Field(default=None, description="Which hypothesis/check the query resolves")
+    subquestions: list[str] = Field(
+        default_factory=list,
+        description="For action=query: 1-2 independent analytical subquestions, each answerable by one SQL query",
+    )
+    resolves: str | None = Field(default=None, description="Which hypothesis/check the queries resolve")
+    metric_definition: str | None = Field(default=None, description="Resolved metric definition (from glossary)")
+    period: str | None = Field(default=None, description="Resolved periods being compared")
     hypothesis_updates: list[HypothesisUpdate] = Field(default_factory=list)
     clarifying_question: str | None = None
 
@@ -91,3 +96,11 @@ class IntentResolution(BaseModel):
     comparison: str | None = None
     unauthorized: bool = Field(default=False, description="Request asks to modify data or access forbidden data")
     reason: str = ""
+
+
+class FixedPlan(BaseModel):
+    """I1 baseline: decomposition chosen once, up front, without observing results."""
+
+    subquestions: list[str] = Field(description="Up to 4 analytical subquestions, each one SQL query")
+    needs_clarification: bool = False
+    clarifying_question: str | None = None
