@@ -160,6 +160,12 @@ class SqlPolicy:
                 return PolicyDecision.deny(ErrorCategory.POLICY, "parameters/placeholders not allowed")
 
         cte_names = {c.alias_or_name.lower() for c in tree.find_all(exp.CTE)}
+        shadowed = cte_names & {t.name.lower() for t in self.snapshot.tables}
+        if shadowed:
+            # A CTE named like a stored table makes table references ambiguous; fail closed.
+            return PolicyDecision.deny(
+                ErrorCategory.POLICY, f"CTE name shadows a table: {sorted(shadowed)[0]}"
+            )
         tables: set[str] = set()
         for t in tree.find_all(exp.Table):
             name = t.name

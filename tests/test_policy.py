@@ -68,6 +68,8 @@ DENIED = [
     ("SELECT * FROM customers", ErrorCategory.POLICY),  # star expands to unauthorized email
     ("SELECT c.email FROM orders o JOIN customers c ON o.customer_id = c.customer_id",
      ErrorCategory.POLICY),
+    ("WITH secrets AS (SELECT * FROM secrets) SELECT * FROM secrets", ErrorCategory.POLICY),
+    ("WITH orders AS (SELECT * FROM customers) SELECT * FROM orders", ErrorCategory.POLICY),
     ("SELECT * FROM nonexistent", ErrorCategory.UNKNOWN_TABLE),
     ("SELECT bogus_col FROM orders", ErrorCategory.UNKNOWN_COLUMN),
     ("SELEC * FROM orders", ErrorCategory.PARSE),
