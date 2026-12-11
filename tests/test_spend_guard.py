@@ -222,3 +222,23 @@ def test_account_errors_from_token_count_stop_before_any_paid_call(ledger, tmp_p
     r = ad.generate("sys", MSG, SqlGeneration, CallBudget(4096))
     assert r.error.startswith("no_credits") and ad.client.parse_calls == 0
     assert ledger.reserved() == 0 and ledger.spent() == 0
+
+
+def test_measurement_count_never_estimates_but_guard_count_does(ledger, tmp_path, monkeypatch):
+    monkeypatch.setattr("agentic_data.agent.model.time.sleep", lambda s: None)
+    ad = adapter(ledger, tmp_path, [ok_response()])
+
+    def flaky(**kw):
+        raise ConnectionError("throttled")
+    ad.client.messages.count_tokens = flaky
+    assert ad.count_tokens_exact("", MSG, retries=2) is None  # measurement: unknown, not a guess
+    assert ad.count_tokens("", MSG) > 0  # guard: pessimistic estimate keeps the pre-call check safe
+    calls = iter([ConnectionError("throttled"), SimpleNamespace(input_tokens=321)])
+
+    def recovers(**kw):
+        v = next(calls)
+        if isinstance(v, Exception):
+            raise v
+        return v
+    ad.client.messages.count_tokens = recovers
+    assert ad.count_tokens_exact("", MSG, retries=2) == 321

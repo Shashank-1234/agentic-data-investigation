@@ -144,19 +144,29 @@ class AnthropicAdapter:
 
     def count_tokens(self, system: str, messages: list[dict[str, Any]], schema: type[BaseModel] | None = None) -> int:
         """Input tokens for a request (free endpoint), padded for the structured-output schema.
-        Falls back to a deliberately pessimistic chars/2 estimate if counting fails."""
+        Falls back to a deliberately pessimistic chars/2 estimate if counting fails (spend guard)."""
         schema_pad = (len(json.dumps(schema.model_json_schema())) // 2 + 300) if schema else 0
-        try:
-            kw: dict[str, Any] = {"system": system} if system else {}
-            r = self.client.messages.count_tokens(model=self.model_id, messages=messages, **kw)
-            return int(r.input_tokens) + schema_pad
-        except self._anthropic.APIStatusError as e:
-            if e.status_code not in RETRYABLE_STATUS:
-                raise  # account/request problems (no credits, auth, bad request) must surface
-        except Exception:  # noqa: BLE001 - transient: fall back to a pessimistic estimate
-            pass
+        n = self.count_tokens_exact(system, messages, retries=0)
+        if n is not None:
+            return n + schema_pad
         chars = len(system) + sum(len(json.dumps(m.get("content"), default=str)) for m in messages)
         return chars // 2 + schema_pad + 500
+
+    def count_tokens_exact(self, system: str, messages: list[dict[str, Any]], retries: int = 6) -> int | None:
+        """Provider token count for measurement: retries transient errors, never estimates (None)."""
+        kw: dict[str, Any] = {"system": system} if system else {}
+        for attempt in range(retries + 1):
+            try:
+                r = self.client.messages.count_tokens(model=self.model_id, messages=messages, **kw)
+                return int(r.input_tokens)
+            except self._anthropic.APIStatusError as e:
+                if e.status_code not in RETRYABLE_STATUS:
+                    raise  # account/request problems (no credits, auth, bad request) must surface
+            except Exception:  # noqa: BLE001 - transient
+                pass
+            if attempt < retries:
+                time.sleep(min(30.0, 2.0 * 2 ** attempt))
+        return None
 
     def _use_fallbacks(self) -> bool:
         return self.config.use_fallbacks and self.model_id in FALLBACK_MODELS

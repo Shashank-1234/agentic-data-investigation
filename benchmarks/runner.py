@@ -184,8 +184,9 @@ def main() -> None:
             final_sql = st["candidate_sql"]  # last candidate still scored (counts as attempt)
         ctx = st.get("schema_context") or ""
         exact = None
-        if ctx and hasattr(model, "count_tokens"):
-            exact = model.count_tokens("", [{"role": "user", "content": ctx}])  # free endpoint
+        if ctx and hasattr(model, "count_tokens_exact"):
+            # measurement count: retried, and None (never an estimate) if the free endpoint fails
+            exact = model.count_tokens_exact("", [{"role": "user", "content": ctx}])
         return {
             "question_id": qid, "db_id": q["db_id"], "difficulty": q["difficulty"], "status": st.get("status"),
             "stop_reason": st.get("stop_reason"), "final_sql": final_sql,
