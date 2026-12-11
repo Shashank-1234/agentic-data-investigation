@@ -63,6 +63,16 @@ uv run bi recall --release original --split dev   # schema-retrieval recall (no 
 Primary benchmark: **BIRD Mini-Dev SQLite, original 500 SELECT-only release** (148 simple / 250 moderate / 102 challenging, 11 databases).
 
 - **Gold self-check:** all 500 gold queries run on the pinned databases, with 0 errors and 0 empty results.
+- **Scorer controls** (all 500 cases, official script unchanged; official and per-case totals reconciled):
+
+  | Control | EX |
+  |---|---|
+  | gold self | 99.6% |
+  | shifted gold | 0.0% |
+  | constant `SELECT 1` | 3.0% |
+  | empty | 0.0% |
+
+  Gold self isn't 100% because gold queries 518 (card_games) and 701 (codebase_community) take more than 200 s each in SQLite on this machine. They always hit the official 30 s timeout, so the achievable ceiling here is 99.6% for any system.
 - **Schema-retrieval recall, original dev split (n=75, MiniLM, k=12)**, before → after FK closure:
 
   | Mode | Table recall | All tables present | Column recall | Median context reduction* |
