@@ -1,0 +1,174 @@
+{
+ "frozen_at": "2026-12-11",
+ "basis_commit": "2326a6d483480e707428b9170d1180f78151482f",
+ "model": {
+  "provider": "anthropic",
+  "model_id": "claude-haiku-5-5",
+  "effort": "medium",
+  "thinking": "adaptive (model default)"
+ },
+ "generation_prompt_hash": "3899e5f128ee",
+ "investigation_prompt_hash": "cd39855f36d4",
+ "arms": {
+  "A": {
+   "retrieval": {
+    "mode": "full",
+    "k": 12,
+    "rrf_k": 60,
+    "token_cap": 16000,
+    "closure": true,
+    "max_closure_hops": 4,
+    "max_bridge_tables": 4,
+    "neighbor_columns": 3,
+    "widen_factor": 2
+   },
+   "max_repairs": 0,
+   "repair_mode": "none",
+   "review_empty": false,
+   "limits": {
+    "max_model_calls": 1,
+    "max_queries": 1,
+    "max_tokens": 48000,
+    "wall_s": 120,
+    "db_timeout_s": 30,
+    "max_cost_usd": null
+   },
+   "max_output_tokens": 8192
+  },
+  "B": {
+   "retrieval": {
+    "mode": "dense",
+    "k": 12,
+    "rrf_k": 60,
+    "token_cap": 4000,
+    "closure": true,
+    "max_closure_hops": 4,
+    "max_bridge_tables": 4,
+    "neighbor_columns": 3,
+    "widen_factor": 2
+   },
+   "max_repairs": 0,
+   "repair_mode": "none",
+   "review_empty": false,
+   "limits": {
+    "max_model_calls": 1,
+    "max_queries": 1,
+    "max_tokens": 48000,
+    "wall_s": 120,
+    "db_timeout_s": 30,
+    "max_cost_usd": null
+   },
+   "max_output_tokens": 8192
+  },
+  "C": {
+   "retrieval": {
+    "mode": "hybrid",
+    "k": 12,
+    "rrf_k": 60,
+    "token_cap": 4000,
+    "closure": true,
+    "max_closure_hops": 4,
+    "max_bridge_tables": 4,
+    "neighbor_columns": 3,
+    "widen_factor": 2
+   },
+   "max_repairs": 0,
+   "repair_mode": "none",
+   "review_empty": false,
+   "limits": {
+    "max_model_calls": 1,
+    "max_queries": 1,
+    "max_tokens": 48000,
+    "wall_s": 120,
+    "db_timeout_s": 30,
+    "max_cost_usd": null
+   },
+   "max_output_tokens": 8192
+  },
+  "D": {
+   "retrieval": {
+    "mode": "hybrid",
+    "k": 12,
+    "rrf_k": 60,
+    "token_cap": 4000,
+    "closure": true,
+    "max_closure_hops": 4,
+    "max_bridge_tables": 4,
+    "neighbor_columns": 3,
+    "widen_factor": 2
+   },
+   "max_repairs": 2,
+   "repair_mode": "feedback",
+   "review_empty": true,
+   "limits": {
+    "max_model_calls": 3,
+    "max_queries": 3,
+    "max_tokens": 48000,
+    "wall_s": 120,
+    "db_timeout_s": 30,
+    "max_cost_usd": null
+   },
+   "max_output_tokens": 8192
+  },
+  "E": {
+   "retrieval": {
+    "mode": "hybrid",
+    "k": 12,
+    "rrf_k": 60,
+    "token_cap": 4000,
+    "closure": true,
+    "max_closure_hops": 4,
+    "max_bridge_tables": 4,
+    "neighbor_columns": 3,
+    "widen_factor": 2
+   },
+   "max_repairs": 2,
+   "repair_mode": "resample",
+   "review_empty": true,
+   "limits": {
+    "max_model_calls": 3,
+    "max_queries": 3,
+    "max_tokens": 48000,
+    "wall_s": 120,
+    "db_timeout_s": 30,
+    "max_cost_usd": null
+   },
+   "max_output_tokens": 8192
+  }
+ },
+ "investigation_budgets": {
+  "max_subquestions": 4,
+  "max_queries": 8,
+  "max_model_calls": 16,
+  "max_tokens": 120000,
+  "wall_s": 60.0,
+  "parallel": 2,
+  "db_timeout_s": 5.0,
+  "max_cost_usd": null,
+  "evidence_rows": 15
+ },
+ "embedder": "sentence-transformers all-MiniLM-L6-v2 (runner --embedder st)",
+ "bird": {
+  "release": "original",
+  "evidence_policy": "dataset evidence fed",
+  "dataset_manifest_sha256": "cacb8073e01e2127b1490476a5f0753432bbbd8a72583f4b833a535d08feebf9",
+  "splits_sha256": "2539dc6fd14d6fda23a61162bd142b935e70b212f52461756a4d1c5719785ade",
+  "final_split": "heldout (425)",
+  "tuning_split": "dev (75)"
+ },
+ "demo": {
+  "questions_sha256": "c92dc2a0196790541bc43461d224f0ade8ba54172f8076e0d0fb48415f846806",
+  "expected_sha256": "d1e5da92aaf9a24170f078e68272b82384f834258e48069b6f55ad355acc9f85",
+  "final_split": "eval (15)",
+  "tuning_split": "dev (5)",
+  "registry": "config/demo_registry.postgres.yaml"
+ },
+ "dev_tuning_log": [
+  "empty/all-NULL result review added to feedback repair (dev D 61.3 -> 62.7)",
+  "sql prompt: output-column guidance (dev A 60.0 -> 60.0, D 62.7 -> 66.7; within run-to-run noise at n=75)",
+  "claim row_key schema fix (demo dev provenance 5/10 -> 10/10 for I2)",
+  "glossary-referenced columns kept in retrieval",
+  "unknown functions repairable (live injected repair 4/8 -> 8/8 executable)",
+  "duplicate unit symbols in rendered claims"
+ ]
+}
