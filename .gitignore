@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data, indexes, local databases, logs
+data/
+artifacts/
+runs/
+*.sqlite
+*.sqlite3
+*.db
+*.faiss
+*.log
+benchmarks/results/raw/
+
+# Web
+web/node_modules/
+web/dist/
+
+# OS
+.DS_Store
