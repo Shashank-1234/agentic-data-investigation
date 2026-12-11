@@ -116,3 +116,10 @@ def test_read_only_transaction_layer_independent_of_grants(before):
                 c.execute("SET TRANSACTION READ ONLY")
                 c.execute(f"DELETE FROM {SCHEMA}.refunds")
     assert counts() == before
+
+
+def test_unsupported_read_feature_is_repairable_not_policy(before):
+    sql = "SELECT region_id AS k FROM regions UNION ALL SELECT 0 ORDER BY (k = 0), k"  # unsupported in PG
+    r = run_postgres(entry(), sql, QueryBudget())
+    assert r["error_category"] == "db_error" and r["error_message"].startswith("0A000")
+    assert counts() == before

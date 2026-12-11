@@ -30,8 +30,20 @@ _SQLSTATE_MAP = {
     "55P03": "timeout",  # lock_not_available
     "25006": "policy_violation",  # read_only_sql_transaction
     "42501": "policy_violation",  # insufficient_privilege
-    "0A000": "policy_violation",  # e.g. DECLARE CURSOR with data-modifying WITH
+    # 0A000 feature_not_supported: see _classify (policy only for data-modifying statements)
 }
+_WRITE_HINT = ("data-modifying", "declare cursor", "read-only", "insert", "update", "delete")
+
+
+def _classify(state: str, msg: str) -> str:
+    if state == "0A000":
+        # DECLARE CURSOR rejects data-modifying statements with 0A000; every other unsupported
+        # feature (e.g. an expression in ORDER BY of a UNION) is an ordinary, repairable SQL error.
+        return "policy_violation" if any(h in msg.lower() for h in _WRITE_HINT) else "db_error"
+    cat = _SQLSTATE_MAP.get(state)
+    if cat is None:
+        cat = "type_error" if state.startswith("22") else "db_error"
+    return cat
 
 
 def _jsonable(v: Any) -> Any:
@@ -102,10 +114,8 @@ def run_postgres(entry: DatabaseEntry, sql: str, budget: QueryBudget) -> dict[st
             out["column_types"] = types
     except psycopg.Error as e:
         state = getattr(e, "sqlstate", None) or ""
-        cat = _SQLSTATE_MAP.get(state)
-        if cat is None:
-            cat = "type_error" if state.startswith("22") else "db_error"
         msg = " ".join(str(getattr(e.diag, "message_primary", None) or e).split())[:300]
+        cat = _classify(state, msg)
         out.update(error_category=cat, error_message=f"{state}: {msg}" if state else msg)
     finally:
         out["duration_ms"] = round((time.monotonic() - start) * 1000, 2)
