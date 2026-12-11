@@ -56,6 +56,26 @@ def stratified_pick(rows: list[dict], n: int, salt: str) -> list[int]:
     return sorted(picked)
 
 
+def freeze_pilot(rel, rows: list[dict], n: int) -> None:
+    splits = json.loads(rel.splits.read_text())
+    smoke = set(splits["smoke"])
+    smoke_rows = [r for r in rows if r["question_id"] in smoke]
+    ids = stratified_pick(smoke_rows, n, f"pilot{n}")
+    path = rel.splits.with_name(rel.splits.name.replace("splits", "subsets"))
+    subsets = json.loads(path.read_text()) if path.exists() else {}
+    name = f"pilot{n}"
+    if name in subsets:
+        raise SystemExit(f"{name} already frozen in {path}; refusing to overwrite")
+    by_id = {r["question_id"]: r for r in rows}
+    subsets[name] = {"ids": ids, "from": "smoke", "release": rel.name,
+                     "rule": f"stratified_pick(smoke rows, {n}, salt='pilot{n}'): sha256-ordered, stratified by "
+                             "(db_id, difficulty), largest remainder, >=1 case per difficulty",
+                     "cases": [{"question_id": i, "db_id": by_id[i]["db_id"], "difficulty": by_id[i]["difficulty"]}
+                               for i in ids]}
+    path.write_text(json.dumps(subsets, indent=1) + "\n")
+    print(name, subsets[name]["cases"])
+
+
 def main() -> None:
     import argparse
 
@@ -63,9 +83,13 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", default=None)
+    ap.add_argument("--pilot", type=int, default=None,
+                    help="freeze an N-case pilot subset of the existing smoke split (subsets file)")
     args = ap.parse_args()
     rel = get_release(args.release)
     rows = [json.loads(line) for line in rel.questions.read_text().splitlines()]
+    if args.pilot:
+        return freeze_pilot(rel, rows, args.pilot)
     dev = stratified_pick(rows, N_DEV, "dev")
     dev_rows = [r for r in rows if r["question_id"] in set(dev)]
     smoke = stratified_pick(dev_rows, N_SMOKE, "smoke")

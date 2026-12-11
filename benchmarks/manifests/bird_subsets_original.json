@@ -1,0 +1,41 @@
+{
+ "pilot5": {
+  "ids": [
+   40,
+   83,
+   358,
+   402,
+   587
+  ],
+  "from": "smoke",
+  "release": "original",
+  "rule": "stratified_pick(smoke rows, 5, salt='pilot5'): sha256-ordered, stratified by (db_id, difficulty), largest remainder, >=1 case per difficulty",
+  "cases": [
+   {
+    "question_id": 40,
+    "db_id": "california_schools",
+    "difficulty": "moderate"
+   },
+   {
+    "question_id": 83,
+    "db_id": "california_schools",
+    "difficulty": "challenging"
+   },
+   {
+    "question_id": 358,
+    "db_id": "card_games",
+    "difficulty": "simple"
+   },
+   {
+    "question_id": 402,
+    "db_id": "card_games",
+    "difficulty": "moderate"
+   },
+   {
+    "question_id": 587,
+    "db_id": "codebase_community",
+    "difficulty": "moderate"
+   }
+  ]
+ }
+}
