@@ -1,0 +1,58 @@
+{
+ "split": "eval",
+ "question_ids": [
+  "e01",
+  "e02",
+  "e03",
+  "e04",
+  "e05",
+  "e06",
+  "e07",
+  "e08",
+  "e09",
+  "e10",
+  "e11",
+  "e12",
+  "e13",
+  "e14",
+  "e15"
+ ],
+ "workflows": [
+  "I0",
+  "I1",
+  "I2"
+ ],
+ "model": {
+  "provider": "anthropic",
+  "model_id": "claude-haiku-5-5",
+  "effort": "medium",
+  "fallbacks": null,
+  "cache_namespace": "final_eval_v1",
+  "sdk": "anthropic-python 2.20.0"
+ },
+ "investigation_prompt_hash": "cd39855f36d4",
+ "generation_prompt_hash": "3899e5f128ee",
+ "budgets": {
+  "max_subquestions": 4,
+  "max_queries": 8,
+  "max_model_calls": 16,
+  "max_tokens": 120000,
+  "wall_s": 60.0,
+  "parallel": 2,
+  "db_timeout_s": 5.0,
+  "max_cost_usd": null,
+  "evidence_rows": 15
+ },
+ "snapshots": {
+  "commerce_discount_electronics": "commerce-v1-seed20251201-discount_electronics",
+  "commerce_volume_west": "commerce-v1-seed20251201-volume_west"
+ },
+ "registry": "config/demo_registry.postgres.yaml",
+ "started_at": "20261211T092343Z",
+ "conditions": {
+  "case_concurrency": 1,
+  "within_case_parallel_queries": 2,
+  "provider": "anthropic",
+  "latency": "wall clock from Investigator.run start to final report"
+ }
+}

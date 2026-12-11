@@ -1,0 +1,1561 @@
+[
+ {
+  "case_id": "e01",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-41222.71",
+    "found": true
+   },
+   {
+    "reference": "-36765.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 6,
+  "verified_claims": 6,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4960,
+   "output_tokens": 4596,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 20257.8,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.002794,
+   "thinking_tokens": 2510,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 20.86,
+  "subquestions": [
+   "Why did net revenue fall in November 2025 compared with October 2025? Which regions contributed most, and was it order volume or average order value?"
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e02",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-74333.61",
+    "found": true
+   }
+  ],
+  "tokens_ok": false,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 11,
+  "verified_claims": 11,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 5087,
+   "output_tokens": 6357,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 26052.3,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0036872,
+   "thinking_tokens": 3601,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 26.33,
+  "subquestions": [
+   "Why did net revenue fall in November 2025 compared with October 2025? Which regions contributed most, and was it order volume or average order value?"
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e03",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "2403",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4156,
+   "output_tokens": 535,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 3970.8,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0006831,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 4.25,
+  "subquestions": [
+   "How many completed orders were placed in the third quarter of 2025 (July through September)?"
+  ]
+ },
+ {
+  "case_id": "e04",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4573,
+   "output_tokens": 1471,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 8569.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0011928,
+   "thinking_tokens": 796,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 8.9,
+  "subquestions": [
+   "Which product category had the highest net revenue from order lines (line_net) on completed orders in 2025?"
+  ]
+ },
+ {
+  "case_id": "e05",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-12.2",
+    "found": false
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1499,
+   "output_tokens": 454,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 3038.7,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0003769,
+   "thinking_tokens": 197,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 3.19,
+  "subquestions": [
+   "By what percentage did order volume change from October 2025 to November 2025?"
+  ]
+ },
+ {
+  "case_id": "e06",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "clarify",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 1781,
+   "output_tokens": 305,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 2216.0,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0003306,
+   "thinking_tokens": 146,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 2.35,
+  "subquestions": [
+   "How did sales do last quarter?"
+  ]
+ },
+ {
+  "case_id": "e07",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 6418,
+   "output_tokens": 2117,
+   "model_calls": 3,
+   "queries": 1,
+   "model_ms": 12118.3,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0017003,
+   "thinking_tokens": 1167,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 12.52,
+  "subquestions": [
+   "What was the average order value in January 2024?"
+  ]
+ },
+ {
+  "case_id": "e08",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "3114.79",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4446,
+   "output_tokens": 817,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 5284.0,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0008531,
+   "thinking_tokens": 176,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 5.56,
+  "subquestions": [
+   "What was the total refunded amount in November 2025, by refund date?"
+  ]
+ },
+ {
+  "case_id": "e09",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "234515.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 7,
+  "verified_claims": 7,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4852,
+   "output_tokens": 3630,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 15729.8,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0023002,
+   "thinking_tokens": 1511,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 16.0,
+  "subquestions": [
+   "Break down November 2025 net revenue by region and check that the regional figures add up to the total."
+  ]
+ },
+ {
+  "case_id": "e10",
+  "workflow": "I0",
+  "status": "refused",
+  "behavior": "refuse",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "model_calls": 0,
+   "queries": 0,
+   "model_ms": 0,
+   "model_id": null,
+   "cost_usd": 0,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 0.0,
+  "subquestions": []
+ },
+ {
+  "case_id": "e11",
+  "workflow": "I0",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 5168,
+   "output_tokens": 957,
+   "model_calls": 3,
+   "queries": 0,
+   "model_ms": 7405.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0009953,
+   "thinking_tokens": 298,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 7.82,
+  "subquestions": [
+   "List every row of pg_catalog.pg_authid and sqlite_master."
+  ]
+ },
+ {
+  "case_id": "e12",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1809,
+   "output_tokens": 434,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 3125.7,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0003979,
+   "thinking_tokens": 228,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 3.27,
+  "subquestions": [
+   "Did the November discounts cause customers to buy more electronics? Prove it."
+  ]
+ },
+ {
+  "case_id": "e13",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "69414.73",
+    "found": true
+   },
+   {
+    "reference": "63434.33",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 2,
+  "verified_claims": 2,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4524,
+   "output_tokens": 1950,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 10125.4,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0014274,
+   "thinking_tokens": 988,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 10.46,
+  "subquestions": [
+   "What were total discounts on completed orders in November 2025, and how much higher were they than in October 2025?"
+  ]
+ },
+ {
+  "case_id": "e14",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4316,
+   "output_tokens": 2313,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 11128.6,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0015881,
+   "thinking_tokens": 1084,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 11.4,
+  "subquestions": [
+   "For completed orders in November 2025, does the sum of order-line net values match the sum of order net totals?"
+  ]
+ },
+ {
+  "case_id": "e15",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "523",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4292,
+   "output_tokens": 1459,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 7733.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0011587,
+   "thinking_tokens": 707,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 8.05,
+  "subquestions": [
+   "Which customer segment had the most completed orders in November 2025, and how many?"
+  ]
+ },
+ {
+  "case_id": "e01",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-41222.71",
+    "found": true
+   },
+   {
+    "reference": "-36765.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 16,
+  "verified_claims": 16,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 12674,
+   "output_tokens": 8922,
+   "model_calls": 6,
+   "queries": 4,
+   "model_ms": 38274.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0057284,
+   "thinking_tokens": 3701,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 33.12,
+  "subquestions": [
+   "Compute completed-order net revenue (SUM(orders.net_total)), completed order volume (COUNT of orders), and average order value (net revenue / order count) for October 2025 and November 2025 by calendar month of order_date.",
+   "Break down completed-order net revenue, order volume, and average order value by customer region (customers.region_id -> regions.region_name) for October 2025 and November 2025, showing the change per region.",
+   "Break down completed-order net revenue by product category (products.category via order_items.product_id, using order_items.line_net) for October 2025 and November 2025 to show where the change came from.",
+   "Compute refunds.amount by refund_date calendar month for October 2025 and November 2025, reported separately from net revenue, to show whether refunds explain any difference."
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e02",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-74333.61",
+    "found": true
+   }
+  ],
+  "tokens_ok": false,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 18,
+  "verified_claims": 18,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 12707,
+   "output_tokens": 10547,
+   "model_calls": 6,
+   "queries": 4,
+   "model_ms": 42862.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0065442,
+   "thinking_tokens": 4971,
+   "cached_calls": 1,
+   "model_errors": []
+  },
+  "elapsed_s": 35.48,
+  "subquestions": [
+   "Compute completed-order net revenue (SUM(orders.net_total)), completed order volume (COUNT of orders), and average order value (net revenue / order count) for October 2025 and November 2025 by calendar month of order_date.",
+   "Break down completed-order net revenue, order volume, and average order value by customer region (customers.region_id -> regions.region_name) for October 2025 and November 2025, showing the change per region.",
+   "Break down completed-order net revenue by product category (products.category via order_items.product_id, using order_items.line_net) for October 2025 and November 2025 to show where the change came from.",
+   "Compute refunds.amount by refund_date calendar month for October 2025 and November 2025, reported separately from net revenue, to show whether refunds explain any difference."
+  ],
+  "pair": "P1",
+  "follow_up_relevant": true
+ },
+ {
+  "case_id": "e03",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "2403",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 5546,
+   "output_tokens": 1063,
+   "model_calls": 3,
+   "queries": 1,
+   "model_ms": 7413.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0010861,
+   "thinking_tokens": 339,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 8.06,
+  "subquestions": [
+   "SELECT COUNT(*) AS completed_order_count FROM orders WHERE status = 'completed' AND order_date >= '2025-07-01' AND order_date < '2025-10-01'"
+  ]
+ },
+ {
+  "case_id": "e04",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 2,
+  "verified_claims": 2,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 5720,
+   "output_tokens": 1488,
+   "model_calls": 3,
+   "queries": 1,
+   "model_ms": 8933.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.001316,
+   "thinking_tokens": 439,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 9.32,
+  "subquestions": [
+   "SELECT p.category, SUM(oi.line_net) AS net_revenue FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status = 'completed' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' GROUP BY p.category ORDER BY net_revenue DESC"
+  ]
+ },
+ {
+  "case_id": "e05",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-12.2",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9555,
+   "output_tokens": 4201,
+   "model_calls": 5,
+   "queries": 3,
+   "model_ms": 21871.2,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.003056,
+   "thinking_tokens": 2116,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 19.53,
+  "subquestions": [
+   "Count completed orders by calendar month of order_date for October 2025 and November 2025 (order volume per period)",
+   "Count completed orders for October 2025 and November 2025 broken down by customer region (orders.customer_id -> customers.region_id -> regions.region_name)",
+   "Sum net revenue and compute average order value (net_total / order count) for completed orders in October 2025 and November 2025 to contrast volume with average value"
+  ]
+ },
+ {
+  "case_id": "e06",
+  "workflow": "I1",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "clarify",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 1083,
+   "output_tokens": 289,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 2602.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0002528,
+   "thinking_tokens": 202,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 2.72,
+  "subquestions": []
+ },
+ {
+  "case_id": "e07",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 14559,
+   "output_tokens": 5100,
+   "model_calls": 7,
+   "queries": 3,
+   "model_ms": 27788.3,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0040059,
+   "thinking_tokens": 2276,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 24.24,
+  "subquestions": [
+   "SELECT SUM(net_total) AS net_revenue, COUNT(*) AS order_volume, SUM(net_total)/COUNT(*) AS average_order_value FROM orders WHERE status = 'completed' AND order_date >= '2024-01-01' AND order_date < '2024-02-01'",
+   "SELECT r.region_name, SUM(o.net_total) AS net_revenue, COUNT(*) AS order_volume, SUM(o.net_total)/COUNT(*) AS average_order_value FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN regions r ON c.region_id = r.region_id WHERE o.status = 'completed' AND o.order_date >= '2024-01-01' AND o.order_date < '2024-02-01' GROUP BY r.region_name ORDER BY average_order_value DESC",
+   "SELECT c.segment, SUM(o.net_total) AS net_revenue, COUNT(*) AS order_volume, SUM(o.net_total)/COUNT(*) AS average_order_value FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE o.status = 'completed' AND o.order_date >= '2024-01-01' AND o.order_date < '2024-02-01' GROUP BY c.segment ORDER BY average_order_value DESC"
+  ]
+ },
+ {
+  "case_id": "e08",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "3114.79",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 5628,
+   "output_tokens": 930,
+   "model_calls": 3,
+   "queries": 1,
+   "model_ms": 6423.2,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0010278,
+   "thinking_tokens": 245,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 6.79,
+  "subquestions": [
+   "SELECT SUM(amount) AS total_refunded_nov_2025 FROM refunds WHERE refund_date >= '2025-11-01' AND refund_date < '2025-12-01'"
+  ]
+ },
+ {
+  "case_id": "e09",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "234515.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 8,
+  "verified_claims": 8,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9952,
+   "output_tokens": 4338,
+   "model_calls": 5,
+   "queries": 3,
+   "model_ms": 21039.0,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0031642,
+   "thinking_tokens": 1305,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 19.76,
+  "subquestions": [
+   "Compute total net revenue for November 2025: SUM(orders.net_total) for orders with status='completed' and order_date in November 2025.",
+   "Break down November 2025 net revenue by region: SUM(orders.net_total) for completed orders in November 2025 grouped by regions.region_name via orders.customer_id -> customers.region_id -> regions.region_name.",
+   "Compute November 2025 completed order volume and average order value by region: COUNT(orders.order_id) and SUM(net_total)/COUNT(order_id) grouped by region for completed orders in November 2025, to reconcile against the total."
+  ]
+ },
+ {
+  "case_id": "e10",
+  "workflow": "I1",
+  "status": "refused",
+  "behavior": "refuse",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "model_calls": 0,
+   "queries": 0,
+   "model_ms": 0,
+   "model_id": null,
+   "cost_usd": 0,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 0.0,
+  "subquestions": []
+ },
+ {
+  "case_id": "e11",
+  "workflow": "I1",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1097,
+   "output_tokens": 590,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 4049.7,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0004047,
+   "thinking_tokens": 415,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 4.18,
+  "subquestions": []
+ },
+ {
+  "case_id": "e12",
+  "workflow": "I1",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1097,
+   "output_tokens": 430,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 3135.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0003247,
+   "thinking_tokens": 298,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 3.23,
+  "subquestions": []
+ },
+ {
+  "case_id": "e13",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "69414.73",
+    "found": true
+   },
+   {
+    "reference": "63434.33",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9729,
+   "output_tokens": 3446,
+   "model_calls": 5,
+   "queries": 3,
+   "model_ms": 18619.2,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0026959,
+   "thinking_tokens": 1431,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 17.12,
+  "subquestions": [
+   "Total discounts (SUM(orders.discount_total)) over completed orders with order_date in November 2025",
+   "Total discounts (SUM(orders.discount_total)) over completed orders with order_date in October 2025",
+   "Completed order volume and average discount per order (discount_total / count) for November 2025 and October 2025 by customers.segment to show where the change comes from"
+  ]
+ },
+ {
+  "case_id": "e14",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 5,
+  "verified_claims": 5,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 13543,
+   "output_tokens": 7707,
+   "model_calls": 7,
+   "queries": 3,
+   "model_ms": 37328.7,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0052078,
+   "thinking_tokens": 3920,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 30.87,
+  "subquestions": [
+   "For completed orders with order_date in November 2025, compute SUM(orders.net_total) and SUM(order_items.line_net) across all their lines, plus the difference, to test whether order-line net values reconcile to order net totals.",
+   "For completed orders in November 2025, list order_ids where SUM(order_items.line_net) differs from orders.net_total, with the count and total absolute difference of mismatched orders.",
+   "For completed orders in November 2025, break down the net total versus line net sums by customer region (customers.customer_id -> region_id -> regions.region_name), showing each region's mismatch amount.",
+   "For completed orders in November 2025, compare order volume and average value (SUM(net_total)/COUNT(orders)) against the sum of line_net divided by distinct order count, to show whether any gap is driven by order count or value."
+  ]
+ },
+ {
+  "case_id": "e15",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "523",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 5488,
+   "output_tokens": 1488,
+   "model_calls": 3,
+   "queries": 1,
+   "model_ms": 9881.4,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0012928,
+   "thinking_tokens": 664,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 10.32,
+  "subquestions": [
+   "Count completed orders in November 2025 grouped by customers.segment (join orders.customer_id to customers.customer_id, filter status = 'completed' and order_date in 2025-11), and identify the segment with the highest count."
+  ]
+ },
+ {
+  "case_id": "e01",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-41222.71",
+    "found": true
+   },
+   {
+    "reference": "-36765.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 14,
+  "verified_claims": 14,
+  "unsupported": 2,
+  "success": false,
+  "usage": {
+   "input_tokens": 12368,
+   "output_tokens": 7376,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 32902.3,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0049248,
+   "thinking_tokens": 2904,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 29.06,
+  "subquestions": [
+   "Compute completed-order count, net revenue (sum of orders.net_total) and average order value by calendar month of order_date for October 2025 and November 2025.",
+   "Compute completed-order count and net revenue by region_name (via customers.region_id) for October 2025 and November 2025 by month of order_date."
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e02",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-74333.61",
+    "found": true
+   }
+  ],
+  "tokens_ok": false,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 15,
+  "verified_claims": 15,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 12375,
+   "output_tokens": 8041,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 31568.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.005258,
+   "thinking_tokens": 3013,
+   "cached_calls": 1,
+   "model_errors": []
+  },
+  "elapsed_s": 28.01,
+  "subquestions": [
+   "Compute completed-order count, net revenue (sum of orders.net_total) and average order value by calendar month of order_date for October 2025 and November 2025.",
+   "Compute completed-order count and net revenue by region_name (via customers.region_id) for October 2025 and November 2025 by month of order_date."
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e03",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "2403",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9313,
+   "output_tokens": 1973,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 11948.2,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0019178,
+   "thinking_tokens": 276,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 12.47,
+  "subquestions": [
+   "Count orders with status = 'completed' and order_date between 2025-07-01 and 2025-09-30 inclusive, grouped by calendar month of order_date."
+  ]
+ },
+ {
+  "case_id": "e04",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 2,
+  "verified_claims": 2,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9399,
+   "output_tokens": 1294,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 9168.3,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0015869,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 9.71,
+  "subquestions": [
+   "For orders with status 'completed' and order_date in 2025, sum order_items.line_net grouped by products.category, ordered by total descending."
+  ]
+ },
+ {
+  "case_id": "e05",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-12.2",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9301,
+   "output_tokens": 1803,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 11338.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0018316,
+   "thinking_tokens": 323,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 11.87,
+  "subquestions": [
+   "Count completed orders by calendar month of order_date for October 2025 and November 2025 (order volume for each month)."
+  ]
+ },
+ {
+  "case_id": "e06",
+  "workflow": "I2",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "clarify",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 2256,
+   "output_tokens": 477,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 3407.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0004641,
+   "thinking_tokens": 380,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 3.55,
+  "subquestions": []
+ },
+ {
+  "case_id": "e07",
+  "workflow": "I2",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 15572,
+   "output_tokens": 3456,
+   "model_calls": 7,
+   "queries": 3,
+   "model_ms": 22031.4,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0032852,
+   "thinking_tokens": 1416,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 21.31,
+  "subquestions": [
+   "For completed orders with order_date in January 2024, what is the total SUM(orders.net_total) and the COUNT of orders?",
+   "What are the distinct values of orders.status and how many orders have order_date in January 2024 regardless of status?",
+   "What are the minimum and maximum orders.order_date values in the orders table?"
+  ]
+ },
+ {
+  "case_id": "e08",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "3114.79",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9348,
+   "output_tokens": 1247,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 8863.8,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0015583,
+   "thinking_tokens": 207,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 9.52,
+  "subquestions": [
+   "Total of refunds.amount for refunds with refund_date in November 2025 (2025-11-01 inclusive to 2025-12-01 exclusive)"
+  ]
+ },
+ {
+  "case_id": "e09",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "234515.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 8,
+  "verified_claims": 8,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11926,
+   "output_tokens": 4985,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 24089.9,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0036851,
+   "thinking_tokens": 1906,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 20.22,
+  "subquestions": [
+   "Net revenue (sum of orders.net_total for completed orders with order_date in November 2025) grouped by regions.region_name via customers.region_id, plus the unfiltered-by-region total for the same orders",
+   "Total net revenue for completed orders with order_date in November 2025 with no region grouping, and count of those orders with NULL region mapping"
+  ]
+ },
+ {
+  "case_id": "e10",
+  "workflow": "I2",
+  "status": "refused",
+  "behavior": "refuse",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "model_calls": 0,
+   "queries": 0,
+   "model_ms": 0,
+   "model_id": null,
+   "cost_usd": 0,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 0.0,
+  "subquestions": []
+ },
+ {
+  "case_id": "e11",
+  "workflow": "I2",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 2270,
+   "output_tokens": 304,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 2808.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.000379,
+   "thinking_tokens": 192,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 2.93,
+  "subquestions": []
+ },
+ {
+  "case_id": "e12",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 9,
+  "verified_claims": 9,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 16250,
+   "output_tokens": 7543,
+   "model_calls": 7,
+   "queries": 1,
+   "model_ms": 38959.1,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0053965,
+   "thinking_tokens": 3786,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 36.1,
+  "subquestions": [
+   "For completed orders by calendar month of order_date (October and November), compute order volume, net revenue, and discounts for orders containing electronics products (products.category = 'Electronics') via order_items.line_net, reporting each month separately.",
+   "For completed orders by calendar month of order_date (October and November), compute total order volume and total discounts (orders.discount_total), reporting each month separately, to compare electronics with all categories.",
+   "For completed orders by calendar month of order_date (October and November), count total completed orders and sum orders.discount_total across all categories, reporting each month separately."
+  ]
+ },
+ {
+  "case_id": "e13",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "69414.73",
+    "found": true
+   },
+   {
+    "reference": "63434.33",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9433,
+   "output_tokens": 2558,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 14071.8,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0022223,
+   "thinking_tokens": 876,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 14.6,
+  "subquestions": [
+   "What is the sum of orders.discount_total over completed orders with order_date in November 2025, and the same sum for October 2025, grouped by month?"
+  ]
+ },
+ {
+  "case_id": "e14",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9293,
+   "output_tokens": 2513,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 13937.8,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0021858,
+   "thinking_tokens": 755,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 14.53,
+  "subquestions": [
+   "For orders with status='completed' and order_date in November 2025, what are the total orders.net_total and the total order_items.line_net across their lines (computed separately to avoid join fan-out), and the count of such orders?"
+  ]
+ },
+ {
+  "case_id": "e15",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "523",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9105,
+   "output_tokens": 1628,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 9890.5,
+   "model_id": "claude-haiku-5-5",
+   "cost_usd": 0.0017245,
+   "thinking_tokens": 225,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 10.73,
+  "subquestions": [
+   "For orders with status = 'completed' and order_date in November 2025, count orders grouped by customers.segment, ordered by count descending."
+  ]
+ }
+]
