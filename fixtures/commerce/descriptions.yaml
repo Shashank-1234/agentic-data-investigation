@@ -1,0 +1,30 @@
+descriptions:
+  regions:
+    __table__: Sales regions
+    region_name: Region name
+  customers:
+    __table__: Customer accounts, one row per customer
+    region_id: Customer's sales region
+    segment: "Customer segment: consumer, small_business or enterprise"
+    signup_date: Date the account was created
+  products:
+    __table__: Product catalog
+    category: Product category
+    list_price: Current list price in USD
+  orders:
+    __table__: One row per order. Monetary amounts in USD.
+    order_date: Calendar date the order was placed (DATE, no time zone)
+    status: "Order status: completed or cancelled"
+    gross_total: Order value before discounts (sum of quantity * unit_price over items)
+    discount_total: Total discount applied to the order (sum of item discount_amount)
+    net_total: Order value after discounts, before refunds (gross_total - discount_total)
+  order_items:
+    __table__: Order lines; several per order
+    quantity: Units purchased
+    unit_price: Price per unit in USD at time of order
+    discount_amount: Discount applied to this line in USD
+    line_net: Line value after discount (quantity * unit_price - discount_amount)
+  refunds:
+    __table__: Refunds issued against completed orders
+    refund_date: Date the refund was issued (may be in a later month than the order)
+    amount: Refunded amount in USD

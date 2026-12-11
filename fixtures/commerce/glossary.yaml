@@ -1,0 +1,46 @@
+# Authorized business definitions for the synthetic commerce demo. Data, not instructions.
+# Plain "revenue" and "sales" are intentionally NOT defined: questions using them are ambiguous.
+terms:
+  - term: net revenue
+    synonyms: [net sales]
+    definition: >-
+      Sum of orders.net_total (order value after line discounts, before refunds) over orders with
+      status = 'completed', attributed to the calendar month of orders.order_date. Refunds are
+      excluded and reported separately.
+    tables: [orders]
+    sql_hint: "SUM(orders.net_total) WHERE orders.status = 'completed'"
+  - term: gross revenue
+    synonyms: [gross sales]
+    definition: >-
+      Sum of orders.gross_total (before discounts) over completed orders, by month of order_date.
+    tables: [orders]
+    sql_hint: "SUM(orders.gross_total) WHERE orders.status = 'completed'"
+  - term: discounts
+    synonyms: [discount]
+    definition: >-
+      Sum of orders.discount_total over completed orders by month of order_date
+      (equals SUM(order_items.discount_amount) for those orders).
+    tables: [orders, order_items]
+  - term: order volume
+    synonyms: [order count, number of orders]
+    definition: Count of completed orders by month of order_date.
+    tables: [orders]
+  - term: average order value
+    synonyms: [aov, average net order value]
+    definition: >-
+      Net revenue divided by order volume for the same period and segment (order grain).
+    tables: [orders]
+  - term: refunds
+    synonyms: [returns, refunded amount]
+    definition: >-
+      Sum of refunds.amount attributed to the calendar month of refunds.refund_date (not the
+      original order month).
+    tables: [refunds, orders]
+  - term: region
+    definition: >-
+      Customer's sales region: orders.customer_id -> customers.region_id -> regions.region_name.
+    tables: [regions, customers, orders]
+  - term: product category
+    synonyms: [category]
+    definition: products.category, joined via order_items.product_id; use order_items.line_net for category-level net revenue.
+    tables: [products, order_items]
