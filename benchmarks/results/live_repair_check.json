@@ -1,0 +1,100 @@
+{
+ "check": "live error-repair with injected broken first attempt (dev split)",
+ "model": "claude-haiku-5-5",
+ "source_run": "dev_D3_haiku",
+ "arm_config": "D (feedback repair, max 2), empty-result review disabled",
+ "n": 8,
+ "executes_after_repair": 8,
+ "correct_after_repair": 7,
+ "cost_usd": 0.004298,
+ "cases": [
+  {
+   "question_id": 40,
+   "db_id": "california_schools",
+   "injected": "unknown_column",
+   "first_error_category": "unknown_column",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.0005106
+  },
+  {
+   "question_id": 46,
+   "db_id": "california_schools",
+   "injected": "db_error",
+   "first_error_category": "unknown_function",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.000639
+  },
+  {
+   "question_id": 79,
+   "db_id": "california_schools",
+   "injected": "unknown_column",
+   "first_error_category": "unknown_column",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.0004992
+  },
+  {
+   "question_id": 95,
+   "db_id": "financial",
+   "injected": "db_error",
+   "first_error_category": "unknown_function",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": false,
+   "cost_usd": 0.0007997
+  },
+  {
+   "question_id": 117,
+   "db_id": "financial",
+   "injected": "unknown_column",
+   "first_error_category": "unknown_column",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.0004474
+  },
+  {
+   "question_id": 189,
+   "db_id": "financial",
+   "injected": "db_error",
+   "first_error_category": "unknown_function",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.0005565
+  },
+  {
+   "question_id": 200,
+   "db_id": "toxicology",
+   "injected": "unknown_column",
+   "first_error_category": "unknown_column",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.0003488
+  },
+  {
+   "question_id": 282,
+   "db_id": "toxicology",
+   "injected": "db_error",
+   "first_error_category": "unknown_function",
+   "repair_calls": 1,
+   "status": "succeeded",
+   "repaired_sql_executes": true,
+   "correct_after_repair": true,
+   "cost_usd": 0.000497
+  }
+ ]
+}
