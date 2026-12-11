@@ -52,6 +52,18 @@ Policy violations cannot be worked around; if the question requires a forbidden 
 return an empty sql and explain in assumptions."""
 
 
+EMPTY_REVIEW_USER = """The previous query ran but {outcome}. This often means a filter value \
+does not match how values are stored (spelling, case, abbreviations, codes, date format) or a \
+join or condition is too strict.
+
+<previous_sql>
+{sql}
+</previous_sql>
+{value_hints}
+If an empty result is genuinely the correct answer, return the same SQL unchanged. Otherwise \
+return a corrected query."""
+
+
 def prompt_hash(*templates: str) -> str:
     return hashlib.sha256("\x1e".join(templates).encode()).hexdigest()[:12]
 
@@ -65,4 +77,5 @@ def sql_user(schema: str, question: str, evidence: str | None) -> str:
     return SQL_USER.format(schema=schema, question=question, evidence_block=ev)
 
 
-GENERATION_PROMPT_HASH = prompt_hash(SQL_SYSTEM, CLARIFY_BENCHMARK, CLARIFY_DEMO, SQL_USER, REPAIR_USER)
+GENERATION_PROMPT_HASH = prompt_hash(SQL_SYSTEM, CLARIFY_BENCHMARK, CLARIFY_DEMO, SQL_USER, REPAIR_USER,
+                                     EMPTY_REVIEW_USER)

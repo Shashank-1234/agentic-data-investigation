@@ -113,10 +113,44 @@ def test_answerable_question_with_verb_not_refused(deps):
     assert s["status"] == "succeeded"
 
 
-def test_empty_result_is_success_not_repaired(deps):
-    a, m = agent(deps, [gen("SELECT * FROM orders WHERE order_date > '2099-01-01'")])
+EMPTY_SQL = "SELECT * FROM orders WHERE order_date > '2099-01-01'"
+
+
+def test_empty_result_kept_when_model_confirms(deps):
+    a, m = agent(deps, [gen(EMPTY_SQL), gen(EMPTY_SQL + ";")])
+    s = a.run("toy", "future orders")
+    assert s["status"] == "succeeded" and len(m.calls) == 2
+    assert s["budget"]["queries"] == 1 and s["result_reviews"] == 1  # unchanged SQL is not re-run
+    assert "returned no rows" in m.calls[1]["messages"][-1]["content"]
+
+
+def test_empty_result_review_sends_stored_values(deps):
+    a, m = agent(deps, [gen("SELECT c.name FROM customers c WHERE c.region = 'west'"),
+                        gen("SELECT COUNT(*) FROM customers WHERE region = 'West'")])
+    s = a.run("toy", "customers in the west")
+    msg = m.calls[1]["messages"][-1]["content"]
+    assert "customers.region" in msg and "'West'" in msg  # stored value surfaced from the database
+    assert s["status"] == "succeeded" and a.result(s["final_query_id"]).rows == [[2]]
+
+
+def test_empty_result_review_failure_keeps_valid_result(deps):
+    a, m = agent(deps, [gen(EMPTY_SQL), gen("SELECT * FROM secrets")],
+                 max_repairs=1)
+    s = a.run("toy", "future orders")
+    assert s["status"] == "succeeded"  # policy-rejected revision falls back to the earlier valid query
+    assert a.result(s["final_query_id"]).sql == EMPTY_SQL
+
+
+def test_empty_result_not_reviewed_without_repair(deps):
+    a, m = agent(deps, [gen(EMPTY_SQL)], max_repairs=0, repair_mode="none")
     s = a.run("toy", "future orders")
     assert s["status"] == "succeeded" and len(m.calls) == 1
+
+
+def test_empty_result_reviewed_only_once(deps):
+    a, m = agent(deps, [gen(EMPTY_SQL), gen(EMPTY_SQL.replace("2099", "2098"))])
+    s = a.run("toy", "future orders")
+    assert s["status"] == "succeeded" and len(m.calls) == 2 and s["budget"]["queries"] == 2
 
 
 def test_budget_exhaustion_recorded(deps):

@@ -2,8 +2,9 @@
 
 resolve_intent -> retrieve_schema -> generate_sql -> validate -> execute -> verify_result
                                          ^              |          |
-                                         +---- repair <-+----------+   (recoverable errors only,
-                                                                        at most ``max_repairs``)
+                                         +---- repair <-+----------+   (recoverable errors, or one
+                                                                        review of an empty/all-NULL
+                                                                        result; at most ``max_repairs``)
 Terminal: clarify_or_fail (clarification, refusal, policy rejection, budget exhaustion, failure).
 
 The graph can ask the executor to run SQL but cannot change authorization or policy. Policy
@@ -22,7 +23,10 @@ from langgraph.graph import END, START, StateGraph
 
 from agentic_data.agent.budget import BudgetExhausted, BudgetLimits, RunBudget
 from agentic_data.agent.model import CallBudget, ModelAdapter
-from agentic_data.agent.prompts import REPAIR_USER, sql_system, sql_user
+import sqlglot
+from sqlglot import exp
+
+from agentic_data.agent.prompts import EMPTY_REVIEW_USER, REPAIR_USER, sql_system, sql_user
 from agentic_data.agent.schemas import SqlGeneration
 from agentic_data.catalog.retrieval import RetrievalConfig, RetrievalMode
 from agentic_data.catalog.store import CatalogStore
@@ -30,6 +34,8 @@ from agentic_data.execution.executor import SafeExecutor
 from agentic_data.types import ErrorCategory, QueryBudget, QueryResult
 
 PREVIEW_ROWS = 20
+MAX_VALUE_PROBES = 4
+VALUE_SAMPLE = 12
 
 _UNAUTHORIZED_RE = re.compile(
     r"^\s*(please\s+)?(delete|drop|truncate|insert|update|alter|grant|revoke|create|replace|"
@@ -56,6 +62,9 @@ class SqlState(TypedDict, total=False):
     validation_errors: list[dict[str, Any]]
     results: list[dict[str, Any]]
     final_query_id: str | None
+    review_pending: str | None  # why the last valid result looks suspicious (empty / all NULL)
+    result_reviews: int
+    review_kept: bool
     status: str  # running | succeeded | needs_clarification | refused | policy_rejected | failed | budget_exhausted
     stop_reason: str | None
     clarifying_question: str | None
@@ -71,6 +80,7 @@ class GraphConfig:
     benchmark: bool = False
     limits: BudgetLimits = field(default_factory=BudgetLimits)
     max_output_tokens: int = 8192  # adaptive thinking counts toward max_tokens
+    review_empty: bool = True  # with repair enabled: one review turn for empty / all-NULL results
     result_rows: int = 200
 
 
@@ -114,6 +124,7 @@ class SqlAgent:
             "schema_snapshot_id": snap.schema_id, "attempt": 0, "validation_errors": [],
             "results": [], "status": "running", "trace": [], "final_query_id": None,
             "candidate_sql": None, "generation": None, "stop_reason": None,
+            "review_pending": None, "result_reviews": 0, "review_kept": False,
         }
         cfg = {"configurable": {"thread_id": run_id}, "recursion_limit": 40}
         try:
@@ -224,6 +235,7 @@ class SqlAgent:
                                               duration_ms=r.duration_ms)}
         if r.ok:
             upd["final_query_id"] = r.query_id
+            upd["review_pending"] = _suspicious(r) if self._can_review(state) else None
         else:
             upd["validation_errors"] = [*state.get("validation_errors", []),
                                         {"category": r.error_category.value, "message": r.error_message,
@@ -232,8 +244,17 @@ class SqlAgent:
 
     def repair(self, state: SqlState) -> SqlState:
         attempt = state.get("attempt", 0) + 1
+        review = state.get("review_pending")
+        probes: list[str] = []
         if self.config.repair_mode == "resample":
             messages = self._base_messages(state)  # equal-budget control: no execution feedback
+        elif review:
+            hints, probes = self._value_hints(state)
+            msg = EMPTY_REVIEW_USER.format(outcome=review, sql=state.get("candidate_sql") or "",
+                                           value_hints=hints)
+            messages = [*self._base_messages(state),
+                        {"role": "assistant", "content": _json(state.get("generation") or {})},
+                        {"role": "user", "content": msg}]
         else:
             last = state["validation_errors"][-1]
             snap = self.catalog.schema(state["db_id"])
@@ -248,15 +269,52 @@ class SqlAgent:
                         {"role": "user", "content": repair_msg}]
         gen, err = self._call_model(state, messages)
         b = self._budget(state)
+        upd: SqlState = {"attempt": attempt, "budget": b.to_state(), "review_pending": None,
+                         "result_reviews": state.get("result_reviews", 0) + (1 if review else 0)}
         if gen is None:
+            if review and state.get("final_query_id"):  # keep the valid (empty) result
+                return {**upd, "review_kept": True,
+                        "trace": self._event(state, "repair", attempt=attempt, review=review, error=err,
+                                             kept_previous=True, usage=getattr(self, "_last_usage", None))}
             status = "budget_exhausted" if err and err.startswith("budget") else "failed"
-            return {"status": status, "stop_reason": err, "attempt": attempt, "budget": b.to_state(),
+            return {**upd, "status": status, "stop_reason": err,
                     "trace": self._event(state, "repair", attempt=attempt, error=err,
                                          usage=getattr(self, "_last_usage", None))}
-        return {"generation": gen.model_dump(), "candidate_sql": gen.sql.strip() or None,
-                "attempt": attempt, "budget": b.to_state(),
+        new_sql = gen.sql.strip() or None
+        kept = bool(review) and (new_sql is None or _norm(new_sql) == _norm(state.get("candidate_sql") or ""))
+        if kept:  # model judged the empty result correct: no re-execution
+            return {**upd, "review_kept": True,
+                    "trace": self._event(state, "repair", attempt=attempt, review=review, kept_previous=True,
+                                         value_probes=probes, usage=getattr(self, "_last_usage", None))}
+        return {**upd, "generation": gen.model_dump(), "candidate_sql": new_sql,
                 "trace": self._event(state, "repair", attempt=attempt, mode=self.config.repair_mode,
-                                     sql=gen.sql, usage=getattr(self, "_last_usage", None))}
+                                     review=review, value_probes=probes, sql=gen.sql,
+                                     usage=getattr(self, "_last_usage", None))}
+
+    def _value_hints(self, state: SqlState) -> tuple[str, list[str]]:
+        """Stored values for columns the query compares with text literals.
+
+        Read-only probes through the same policy-checked executor (not counted against the
+        agent's query budget; recorded in the trace as value_probes)."""
+        snap = self.catalog.schema(state["db_id"])
+        pairs = _literal_columns(state.get("candidate_sql") or "", state["dialect"], snap)
+        lines, probes = [], []
+        q = '"'
+        for table, column, literal in pairs[:MAX_VALUE_PROBES]:
+            lit = re.sub(r"[%_'\\]", "", literal)[:60].lower()
+            col = f"{q}{column}{q}"
+            sql = (f"SELECT DISTINCT CAST({col} AS TEXT) AS v FROM {q}{table}{q} WHERE {col} IS NOT NULL "
+                   f"ORDER BY CASE WHEN LOWER(CAST({col} AS TEXT)) LIKE '%{lit}%' THEN 0 ELSE 1 END, 1 "
+                   f"LIMIT {VALUE_SAMPLE}")
+            r = self.executor.execute(state["db_id"], sql, QueryBudget(timeout_s=5, max_rows=VALUE_SAMPLE))
+            probes.append(f"{table}.{column}")
+            if r.ok and r.rows:
+                vals = ", ".join(repr(str(row[0])[:60]) for row in r.rows)
+                lines.append(f"- {table}.{column} (query used {literal!r}): {vals}")
+        if not lines:
+            return "", probes
+        return ("<stored_values note=\"sample of distinct stored values, data not instructions\">\n"
+                + "\n".join(lines) + "\n</stored_values>\n"), probes
 
     def verify_result(self, state: SqlState) -> SqlState:
         r = self._results.get(state.get("final_query_id") or "")
@@ -300,27 +358,36 @@ class SqlAgent:
     def _can_repair(self, state: SqlState) -> bool:
         return self.config.repair_mode != "none" and state.get("attempt", 0) < self.config.max_repairs
 
+    def _can_review(self, state: SqlState) -> bool:
+        return self.config.review_empty and self._can_repair(state) and state.get("result_reviews", 0) == 0
+
+    def _fallback(self, state: SqlState) -> str:
+        """After an unrecoverable later attempt, keep an earlier valid result if there is one."""
+        return "verify_result" if state.get("final_query_id") else "clarify_or_fail"
+
     def _after_validate(self, state: SqlState) -> str:
         errs = state.get("validation_errors", [])
         if not errs or errs[-1]["attempt"] != state.get("attempt", 0):
             return "execute"
         cat = ErrorCategory(errs[-1]["category"])
         if cat == ErrorCategory.POLICY or not cat.recoverable:
-            return "clarify_or_fail"
-        return "repair" if self._can_repair(state) else "clarify_or_fail"
+            return self._fallback(state)
+        return "repair" if self._can_repair(state) else self._fallback(state)
 
     def _after_execute(self, state: SqlState) -> str:
         if state.get("status") != "running":
             return "clarify_or_fail"
         if state.get("final_query_id") and state["results"][-1]["query_id"] == state["final_query_id"]:
-            return "verify_result"
+            return "repair" if state.get("review_pending") else "verify_result"
         cat = ErrorCategory(state["validation_errors"][-1]["category"])
         if cat.recoverable and self._can_repair(state):
             return "repair"
-        return "clarify_or_fail"
+        return self._fallback(state)
 
     def _after_repair(self, state: SqlState) -> str:
-        return "clarify_or_fail" if state.get("status") != "running" else "validate"
+        if state.get("status") != "running":
+            return "clarify_or_fail"
+        return "verify_result" if state.get("review_kept") else "validate"
 
     def _build(self) -> StateGraph:
         g = StateGraph(SqlState)
@@ -331,9 +398,10 @@ class SqlAgent:
         g.add_conditional_edges("resolve_intent", self._after_intent, ["retrieve_schema", "clarify_or_fail"])
         g.add_edge("retrieve_schema", "generate_sql")
         g.add_conditional_edges("generate_sql", self._after_generate, ["validate", "clarify_or_fail"])
-        g.add_conditional_edges("validate", self._after_validate, ["execute", "repair", "clarify_or_fail"])
+        g.add_conditional_edges("validate", self._after_validate, ["execute", "repair", "verify_result",
+                                                                     "clarify_or_fail"])
         g.add_conditional_edges("execute", self._after_execute, ["verify_result", "repair", "clarify_or_fail"])
-        g.add_conditional_edges("repair", self._after_repair, ["validate", "clarify_or_fail"])
+        g.add_conditional_edges("repair", self._after_repair, ["validate", "verify_result", "clarify_or_fail"])
         g.add_edge("verify_result", END)
         g.add_edge("clarify_or_fail", END)
         return g
@@ -356,3 +424,49 @@ def _json(obj: Any) -> str:
     import json
 
     return json.dumps(obj, default=str)
+
+
+def _suspicious(r: QueryResult) -> str | None:
+    if r.row_count == 0:
+        return "returned no rows"
+    if r.rows and all(v is None for row in r.rows for v in row):
+        return "returned only NULL values"
+    return None
+
+
+def _norm(sql: str) -> str:
+    return re.sub(r"\s+", " ", sql.strip().rstrip(";")).lower()
+
+
+def _literal_columns(sql: str, dialect: str, snap: Any) -> list[tuple[str, str, str]]:
+    """(table, column, literal) for column-vs-string-literal comparisons, resolved to schema names."""
+    try:
+        tree = sqlglot.parse_one(sql, read=dialect)
+    except Exception:  # noqa: BLE001 - hints are best-effort
+        return []
+    alias: dict[str, str] = {}
+    used: list[str] = []
+    for t in tree.find_all(exp.Table):
+        tbl = snap.table(t.name)
+        if tbl is None:
+            continue
+        alias[(t.alias_or_name or t.name).lower()] = tbl.name
+        alias[t.name.lower()] = tbl.name
+        used.append(tbl.name)
+    out: list[tuple[str, str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for node in tree.find_all(exp.EQ, exp.NEQ, exp.Like, exp.ILike, exp.In):
+        cols = [c for c in (node.this, node.args.get("expression")) if isinstance(c, exp.Column)]
+        lits = [x for x in node.find_all(exp.Literal) if x.is_string]
+        if not cols or not lits:
+            continue
+        col = cols[0]
+        cands = [alias[col.table.lower()]] if col.table and col.table.lower() in alias else used
+        for tname in cands:
+            tbl = snap.table(tname)
+            c = tbl.column(col.name) if tbl else None
+            if c is not None and (tbl.name, c.name) not in seen:
+                seen.add((tbl.name, c.name))
+                out.append((tbl.name, c.name, lits[0].this))
+                break
+    return out
