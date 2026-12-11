@@ -33,6 +33,7 @@ class DatabaseEntry:
     column_allow: dict[str, tuple[str, ...]] = field(default_factory=dict)
     purpose: str = "demo"  # "demo" | "benchmark"; registries are kept separate per purpose
     glossary_path: Path | None = None
+    descriptions_path: Path | None = None
     description: str = ""
 
     def dsn(self) -> str:
@@ -92,6 +93,7 @@ class DatabaseRegistry:
         for item in raw.get("databases", []):
             p = item.get("path")
             gp = item.get("glossary")
+            dp = item.get("descriptions")
             reg.register(
                 DatabaseEntry(
                     db_id=item["db_id"],
@@ -104,6 +106,7 @@ class DatabaseRegistry:
                     column_allow={k: tuple(v) for k, v in (item.get("column_allow") or {}).items()},
                     purpose=item.get("purpose", "demo"),
                     glossary_path=(base / gp).resolve() if gp else None,
+                    descriptions_path=(base / dp).resolve() if dp else None,
                     description=item.get("description", ""),
                 )
             )

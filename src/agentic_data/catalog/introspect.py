@@ -8,7 +8,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from agentic_data.catalog.glossary import load_glossary
+from agentic_data.catalog.glossary import load_descriptions, load_glossary
 from agentic_data.execution.registry import DatabaseEntry, file_sha256
 from agentic_data.types import Column, Dialect, ForeignKey, SchemaSnapshot, Table
 
@@ -150,6 +150,8 @@ def introspect_postgres(dsn: str, db_id: str, schema: str = "public",
 
 
 def snapshot_for_entry(entry: DatabaseEntry, descriptions: dict | None = None) -> SchemaSnapshot:
+    if descriptions is None:
+        descriptions = load_descriptions(entry.descriptions_path)
     if entry.dialect == Dialect.SQLITE:
         assert entry.path is not None
         snap = introspect_sqlite(entry.path, entry.db_id, descriptions)
