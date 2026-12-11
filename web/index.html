@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Investigation</title>
+<style>
+  :root { --fg:#1d2433; --muted:#5d6779; --line:#d9dee7; --bg:#f6f7f9; --card:#fff; --accent:#2b5fd9; --warn:#a15c00; --bad:#b42318; --ok:#1f7a3f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg); }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:17px; margin:0; } header span { color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:20px 24px 60px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  form { display:grid; grid-template-columns: 1fr auto auto auto; gap:8px; }
+  textarea { grid-column:1 / -1; min-height:64px; padding:10px; font:inherit; border:1px solid var(--line); border-radius:6px; resize:vertical; }
+  select, button { font:inherit; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 10px; }
+  #progress li { margin:2px 0; color:var(--muted); font-size:13px; } #progress li b { color:var(--fg); font-weight:600; }
+  .status { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:600; background:#eef1f6; }
+  .status.complete, .status.succeeded { background:#e3f4e8; color:var(--ok); }
+  .status.incomplete, .status.needs_clarification { background:#fdf1dc; color:var(--warn); }
+  .status.failed, .status.refused, .status.policy_rejected, .status.budget_exhausted { background:#fde7e5; color:var(--bad); }
+  .answer { font-size:16px; white-space:pre-wrap; }
+  .chip { display:inline-block; font:12px ui-monospace,SFMono-Regular,Menlo,monospace; padding:1px 6px; margin:0 3px 3px 0; border:1px solid var(--line); border-radius:4px; background:#f3f5f9; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  table { border-collapse:collapse; font-size:13px; width:100%; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; font-variant-numeric:tabular-nums; }
+  th { color:var(--muted); font-weight:600; }
+  pre { background:#f3f5f9; padding:10px; border-radius:6px; overflow:auto; font-size:12px; }
+  .muted { color:var(--muted); font-size:13px; } .warn { color:var(--warn); } ul.plain { padding-left:18px; margin:6px 0; }
+  details summary { cursor:pointer; color:var(--accent); font-size:13px; }
+  .claims td.v { font-weight:600; } .claims td.bad { color:var(--bad); }
+  .hidden { display:none; }
+  #clarify input { width:70%; padding:8px; font:inherit; border:1px solid var(--line); border-radius:6px; }
+</style>
+</head>
+<body>
+<header><h1>Data investigation</h1><span>Synthetic demo data · read-only · numbers are verified against query results</span></header>
+<main>
+  <section class="card">
+    <form id="ask">
+      <textarea id="question" maxlength="1000" placeholder="e.g. Why did net revenue fall in November 2025 compared with October? Which regions contributed most?" required></textarea>
+      <select id="db" aria-label="Dataset"></select>
+      <select id="mode" aria-label="Mode"><option value="investigate">Investigate (multi-query)</option><option value="query">Single query</option></select>
+      <button class="primary" id="go" type="submit">Run</button>
+      <button id="cancel" type="button" disabled>Cancel</button>
+    </form>
+    <p class="muted" id="modelnote"></p>
+  </section>
+
+  <section class="card hidden" id="progressCard"><h2>Plan &amp; progress</h2><ul id="progress" class="plain"></ul></section>
+
+  <section class="card hidden" id="resultCard">
+    <h2>Answer <span class="status" id="status"></span></h2>
+    <div id="clarify" class="hidden"><p id="clarifyQ" class="warn"></p><input id="clarifyA" maxlength="500" placeholder="Your answer"><button id="clarifyGo" type="button">Send</button></div>
+    <p class="answer" id="answer"></p>
+    <div id="defs" class="muted"></div>
+    <div id="findings"></div>
+    <div id="claimsWrap" class="hidden"><h2>Verified numbers</h2><table class="claims"><thead><tr><th>Claim</th><th>Value</th><th>Expression</th><th>Evidence</th></tr></thead><tbody id="claims"></tbody></table></div>
+    <div id="chart"></div>
+    <div id="limits"></div>
+    <p class="muted" id="usage"></p>
+    <p><a id="jsonLink" href="#" target="_blank">JSON report</a></p>
+  </section>
+
+  <section class="card hidden" id="evidenceCard"><h2>Evidence</h2><div id="evidence"></div></section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = String(text); if (cls) e.className = cls; return e; };
+let current = null, source = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+}
+
+async function init() {
+  await api("/session", { method: "POST" });
+  const health = await api("/healthz");
+  if (!health.model_configured) $("modelnote").textContent = "Model provider is not configured on the server; runs will fail until it is.";
+  for (const c of await api("/catalogs")) {
+    const o = el("option", c.db_id + (c.description ? " — " + c.description : "")); o.value = c.db_id; $("db").appendChild(o);
+  }
+}
+
+function resetView() {
+  for (const id of ["progress", "answer", "defs", "findings", "claims", "chart", "limits", "usage", "evidence"]) $(id).replaceChildren();
+  ["progressCard", "resultCard", "evidenceCard", "claimsWrap", "clarify"].forEach((id) => $(id).classList.add("hidden"));
+  $("progressCard").classList.remove("hidden");
+}
+
+function logStep(evt) {
+  const li = el("li");
+  const k = evt.kind;
+  if (k === "decision") { li.append(el("b", "Decision: " + evt.action + " ")); li.append(el("span", evt.rationale || "")); for (const s of evt.subquestions || []) li.append(el("div", "→ " + s)); }
+  else if (k === "subquestion_started") li.append(el("span", "Running: " + evt.subquestion));
+  else if (k === "subquestion_finished") li.append(el("span", (evt.evidence_id ? "✓ " + evt.evidence_id : "✗ " + (evt.stop_reason || evt.status)) + " — " + evt.subquestion));
+  else if (k === "step") li.append(el("span", evt.node + (evt.error_category && evt.error_category !== "none" ? " (" + evt.error_category + ")" : "") + (evt.query_id ? " " + evt.query_id : "")));
+  else if (k === "run_finished") li.append(el("b", "Finished: " + evt.status + (evt.stop_reason ? " (" + evt.stop_reason + ")" : "")));
+  else li.append(el("span", k));
+  $("progress").appendChild(li);
+}
+
+async function start(body) {
+  resetView();
+  $("go").disabled = true; $("cancel").disabled = false;
+  try {
+    const r = await api("/runs", { method: "POST", body: JSON.stringify(body) });
+    current = r.run_id;
+    $("jsonLink").href = "/runs/" + current;
+    source = new EventSource("/runs/" + current + "/events");
+    const handler = (m) => { const evt = JSON.parse(m.data); logStep(evt); if (evt.kind === "run_finished") { source.close(); loadResult(); } };
+    for (const k of ["run_started", "decision", "subquestion_started", "subquestion_finished", "step", "synthesized", "synthesis_failed", "run_finished", "plan"]) source.addEventListener(k, handler);
+    source.onerror = () => { source.close(); setTimeout(loadResult, 500); };
+  } catch (e) { logStep({ kind: "run_finished", status: "failed", stop_reason: e.message }); $("go").disabled = false; $("cancel").disabled = true; }
+}
+
+function renderTable(cols, rows, max = 50) {
+  const t = el("table"), thead = el("thead"), tr = el("tr");
+  cols.forEach((c) => tr.appendChild(el("th", c))); thead.appendChild(tr); t.appendChild(thead);
+  const tb = el("tbody");
+  rows.slice(0, max).forEach((r) => { const row = el("tr"); r.forEach((v) => row.appendChild(el("td", v === null ? "NULL" : (typeof v === "object" ? JSON.stringify(v) : v)))); tb.appendChild(row); });
+  t.appendChild(tb); return t;
+}
+
+function renderChart(spec) {
+  const W = 640, H = 260, P = 48, ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", "100%"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", spec.title);
+  const ys = spec.data.map((d) => d.y), min = Math.min(0, ...ys), max = Math.max(0, ...ys), span = (max - min) || 1;
+  const y = (v) => H - P - ((v - min) / span) * (H - 2 * P), n = spec.data.length, bw = (W - 2 * P) / Math.max(n, 1);
+  const line = (x1, y1, x2, y2) => { const l = document.createElementNS(ns, "line"); Object.entries({ x1, y1, x2, y2, stroke: "#c8ced9" }).forEach(([k, v]) => l.setAttribute(k, v)); svg.appendChild(l); };
+  line(P, y(0), W - P, y(0));
+  const pts = [];
+  spec.data.forEach((d, i) => {
+    const cx = P + i * bw + bw / 2;
+    if (spec.mark === "bar") { const r = document.createElementNS(ns, "rect"); r.setAttribute("x", P + i * bw + bw * 0.15); r.setAttribute("width", bw * 0.7); r.setAttribute("y", Math.min(y(d.y), y(0))); r.setAttribute("height", Math.abs(y(d.y) - y(0))); r.setAttribute("fill", d.y < 0 ? "#d9534f" : "#2b5fd9"); svg.appendChild(r); }
+    else pts.push(`${cx},${y(d.y)}`);
+    const t = document.createElementNS(ns, "text"); t.setAttribute("x", cx); t.setAttribute("y", H - P + 16); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11"); t.textContent = String(d.x).slice(0, 14); svg.appendChild(t);
+  });
+  if (spec.mark === "line") { const pl = document.createElementNS(ns, "polyline"); pl.setAttribute("points", pts.join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#2b5fd9"); pl.setAttribute("stroke-width", "2"); svg.appendChild(pl); }
+  [min, max].forEach((v) => { const t = document.createElementNS(ns, "text"); t.setAttribute("x", P - 6); t.setAttribute("y", y(v) + 4); t.setAttribute("text-anchor", "end"); t.setAttribute("font-size", "11"); t.textContent = v.toLocaleString(); svg.appendChild(t); });
+  const wrap = el("div"); wrap.append(el("h2", spec.title)); wrap.append(svg); wrap.append(el("p", `${spec.y} by ${spec.x} · from evidence ${spec.evidence_id}` + (spec.truncated ? " · truncated" : ""), "muted")); return wrap;
+}
+
+function showEvidence(id) { const d = document.getElementById("ev-" + id); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } }
+function chip(id) { const c = el("span", id, "chip"); c.title = "Show query and result"; c.onclick = () => showEvidence(id); return c; }
+
+async function loadResult() {
+  $("go").disabled = false; $("cancel").disabled = true;
+  const run = await api("/runs/" + current);
+  const rep = run.report || {};
+  $("resultCard").classList.remove("hidden");
+  $("status").textContent = run.status; $("status").className = "status " + run.status;
+  if (run.status === "needs_clarification") { $("clarify").classList.remove("hidden"); $("clarifyQ").textContent = rep.clarifying_question || "Please clarify the request."; }
+  $("answer").textContent = rep.answer || rep.intent_summary || (rep.stop_reason ? "No answer: " + rep.stop_reason : "");
+  if (rep.metric_definition) $("defs").append(el("div", "Metric definition used: " + rep.metric_definition));
+  if (rep.period) $("defs").append(el("div", "Periods: " + rep.period));
+  if ((rep.assumptions || []).length) { const u = el("ul", null, "plain"); rep.assumptions.forEach((a) => u.append(el("li", "Assumption (unverified): " + a))); $("defs").append(u); }
+  if ((rep.findings || []).length) { const u = el("ul", null, "plain"); rep.findings.forEach((f) => { const li = el("li", f.text + " "); (f.evidence_ids || []).forEach((id) => li.append(chip(id))); if (f.unsupported) li.append(el("span", " (no valid evidence)", "warn")); u.append(li); }); $("findings").append(u); }
+  if ((rep.claims || []).length) {
+    $("claimsWrap").classList.remove("hidden");
+    rep.claims.forEach((c) => { const tr = el("tr"); tr.append(el("td", c.label || c.claim_id)); const v = el("td", c.verified ? c.display : "rejected: " + c.reason, c.verified ? "v" : "bad"); tr.append(v); tr.append(el("td", c.expression)); const td = el("td"); (c.evidence_ids || []).forEach((id) => td.append(chip(id))); tr.append(td); $("claims").append(tr); });
+  }
+  if (rep.chart) $("chart").append(renderChart(rep.chart));
+  if ((rep.limitations || []).length) { const u = el("ul", null, "plain"); rep.limitations.forEach((l) => u.append(el("li", l, "warn"))); $("limits").append(el("h2", "Limitations")); $("limits").append(u); }
+  if (rep.usage) $("usage").textContent = `model calls ${rep.usage.model_calls ?? "–"} · queries ${rep.usage.queries ?? "–"} · tokens ${(rep.usage.input_tokens || 0) + (rep.usage.output_tokens || 0)}` + (rep.elapsed_s ? ` · ${rep.elapsed_s}s` : "");
+  const evs = rep.evidence || [];
+  if (evs.length) {
+    $("evidenceCard").classList.remove("hidden");
+    evs.forEach((e) => {
+      const d = el("details"); d.id = "ev-" + e.evidence_id;
+      const s = el("summary"); s.append(chip(e.evidence_id)); s.append(el("span", " " + e.subquestion + ` · ${e.row_count ?? "?"} rows · ${Math.round(e.duration_ms)} ms` + (e.truncated ? " · truncated" : ""))); d.append(s);
+      d.append(el("pre", e.sql));
+      d.append(renderTable(e.columns, e.rows));
+      const a = el("a", "Download CSV"); a.href = `/runs/${current}/queries/${e.evidence_id}?format=csv`; d.append(a);
+      d.append(el("p", `snapshot ${e.snapshot_id || "?"} · sql ${e.sql_hash} · checksum ${e.result_checksum || "n/a (truncated)"}`, "muted"));
+      $("evidence").append(d);
+    });
+  }
+}
+
+$("ask").onsubmit = (ev) => { ev.preventDefault(); start({ db_id: $("db").value, question: $("question").value, mode: $("mode").value }); };
+$("cancel").onclick = () => current && api("/runs/" + current + "/cancel", { method: "POST" });
+$("clarifyGo").onclick = async () => {
+  const a = $("clarifyA").value.trim(); if (!a) return;
+  resetView();
+  try { const r = await api("/runs/" + current + "/clarify", { method: "POST", body: JSON.stringify({ answer: a }) }); current = r.run_id; $("jsonLink").href = "/runs/" + current;
+    source = new EventSource("/runs/" + current + "/events");
+    const handler = (m) => { const evt = JSON.parse(m.data); logStep(evt); if (evt.kind === "run_finished") { source.close(); loadResult(); } };
+    for (const k of ["run_started", "decision", "subquestion_started", "subquestion_finished", "step", "synthesized", "run_finished"]) source.addEventListener(k, handler);
+  } catch (e) { logStep({ kind: "run_finished", status: "failed", stop_reason: e.message }); }
+};
+init();
+</script>
+</body>
+</html>
