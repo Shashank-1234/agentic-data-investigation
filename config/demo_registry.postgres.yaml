@@ -6,6 +6,7 @@ databases:
     purpose: demo
     dsn_env: DEMO_PG_DSN
     pg_schema: commerce_volume_west
+    snapshot_id: commerce-v1-seed20251201-volume_west
     glossary: ../fixtures/commerce/glossary.yaml
     descriptions: ../fixtures/commerce/descriptions.yaml
     description: Synthetic commerce snapshot A (2025, 12 months)
@@ -14,6 +15,7 @@ databases:
     purpose: demo
     dsn_env: DEMO_PG_DSN
     pg_schema: commerce_discount_electronics
+    snapshot_id: commerce-v1-seed20251201-discount_electronics
     glossary: ../fixtures/commerce/glossary.yaml
     descriptions: ../fixtures/commerce/descriptions.yaml
     description: Synthetic commerce snapshot B (2025, 12 months)
