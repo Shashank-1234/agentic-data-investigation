@@ -89,9 +89,15 @@ class AnthropicAdapter:
         self.client = client or anthropic.Anthropic()
 
     def has_credentials(self) -> bool:
-        """Best-effort: an API key or auth token resolved by the SDK. Profile-based sign-in may
-        still work without either; a failed call is reported as authentication_error."""
-        return bool(getattr(self.client, "api_key", None) or getattr(self.client, "auth_token", None))
+        """Whether the SDK can authenticate (API key, auth token or `ant auth login` profile).
+        Checked once with a free models.list call and cached."""
+        if getattr(self, "_creds_ok", None) is None:
+            try:
+                self.client.models.list(limit=1)
+                self._creds_ok = True
+            except Exception:  # noqa: BLE001 - any failure means not usable
+                self._creds_ok = False
+        return self._creds_ok
 
     def generate(self, system: str, messages: list[dict[str, Any]], schema: type[T],
                  budget: CallBudget) -> ModelResponse:
