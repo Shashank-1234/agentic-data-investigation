@@ -389,7 +389,11 @@ class Investigator:
             budget=ctx.budget.to_state(),
             usage={"input_tokens": n_in, "output_tokens": n_out, "model_calls": ctx.budget.model_calls,
                    "queries": ctx.budget.queries, "model_ms": round(sum(u[2] for u in ctx.usage), 1),
-                   "model_id": ctx.usage[0][3] if ctx.usage else None},
+                   "model_id": ctx.usage[0][3] if ctx.usage else None,
+                   "cost_usd": round(sum((u[4] or 0.0) for u in ctx.usage if len(u) > 4), 8),
+                   "thinking_tokens": sum((u[5] or 0) for u in ctx.usage if len(u) > 5),
+                   "cached_calls": sum(1 for u in ctx.usage if len(u) > 6 and u[6]),
+                   "model_errors": [u[7] for u in ctx.usage if len(u) > 7 and u[7]]},
             elapsed_s=round(time.monotonic() - ctx.t0, 2),
         )
         if synth:
