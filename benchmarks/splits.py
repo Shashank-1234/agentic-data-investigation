@@ -1,0 +1,68 @@
+"""Freeze development / held-out splits by stable question ID, stratified by (db_id, difficulty).
+
+Written once, before any model results, and committed. Uses only agent-visible question metadata.
+  dev:      75 cases (prompt/retrieval tuning allowed)
+  smoke:    25-case subset of dev (cheap end-to-end checks)
+  variance: 40-case subset of dev, repeated 3x for model variance
+  heldout:  remaining 425 cases (primary independent comparison)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SEED = "agentic-data-investigation-2026-12-10"
+N_DEV, N_SMOKE, N_VAR = 75, 25, 40
+
+
+def _key(qid: int, salt: str) -> str:
+    return hashlib.sha256(f"{SEED}:{salt}:{qid}".encode()).hexdigest()
+
+
+def stratified_pick(rows: list[dict], n: int, salt: str) -> list[int]:
+    strata: dict[tuple, list[dict]] = defaultdict(list)
+    for r in rows:
+        strata[(r["db_id"], r["difficulty"])].append(r)
+    for v in strata.values():
+        v.sort(key=lambda r: _key(r["question_id"], salt))
+    total = len(rows)
+    # largest-remainder allocation
+    quotas = {k: n * len(v) / total for k, v in strata.items()}
+    alloc = {k: int(q) for k, q in quotas.items()}
+    rest = n - sum(alloc.values())
+    for k in sorted(quotas, key=lambda k: (-(quotas[k] - alloc[k]), str(k)))[:rest]:
+        alloc[k] += 1
+    picked = []
+    for k, v in strata.items():
+        picked.extend(r["question_id"] for r in v[: alloc[k]])
+    return sorted(picked)
+
+
+def main() -> None:
+    rows = [json.loads(line) for line in (ROOT / "data/bird/questions.jsonl").read_text().splitlines()]
+    dev = stratified_pick(rows, N_DEV, "dev")
+    dev_rows = [r for r in rows if r["question_id"] in set(dev)]
+    smoke = stratified_pick(dev_rows, N_SMOKE, "smoke")
+    variance = stratified_pick(dev_rows, N_VAR, "variance")
+    heldout = sorted(r["question_id"] for r in rows if r["question_id"] not in set(dev))
+    out = {"seed": SEED, "method": "sha256-ordered stratified by (db_id, difficulty), largest remainder",
+           "dev": dev, "smoke": smoke, "variance": variance, "heldout": heldout,
+           "all": sorted(r["question_id"] for r in rows)}
+    def diffs(ids):
+        s = set(ids); c = defaultdict(int)
+        for r in rows:
+            if r["question_id"] in s:
+                c[r["difficulty"]] += 1
+        return dict(c)
+    out["difficulty_counts"] = {k: diffs(out[k]) for k in ("dev", "smoke", "variance", "heldout")}
+    path = ROOT / "benchmarks/manifests/bird_splits.json"
+    path.write_text(json.dumps(out, indent=1) + "\n")
+    print({k: len(out[k]) for k in ("dev", "smoke", "variance", "heldout")}, out["difficulty_counts"])
+
+
+if __name__ == "__main__":
+    main()
