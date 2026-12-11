@@ -84,6 +84,7 @@ def main() -> None:
 
     rel = get_release(args.release)
     ids = resolve_ids(rel, args.split)
+    ids = list(dict.fromkeys(ids))  # the original release repeats question_id 137 and 138 verbatim
     ids = ids[: args.limit] if args.limit else ids
     questions = {r["question_id"]: r for r in map(json.loads, rel.questions.read_text().splitlines())}
 
