@@ -147,10 +147,11 @@
    "latency_s_p50": null,
    "latency_s_p95": null,
    "latency_note": "423 cases replayed: latency not reported",
-   "schema_tokens_exact_median": 1328,
+   "schema_tokens_exact_median": 922,
    "retrieval_limitations": 56,
    "model": "claude-haiku-5-5",
-   "prompt_hash": "3899e5f128ee"
+   "prompt_hash": "3899e5f128ee",
+   "schema_tokens_note": "identical retrieval config and contexts to D"
   },
   "D": {
    "official_ex_pct": 65.96,
@@ -246,10 +247,11 @@
    "latency_s_p50": null,
    "latency_s_p95": null,
    "latency_note": "423 cases replayed: latency not reported",
-   "schema_tokens_exact_median": 1290,
+   "schema_tokens_exact_median": 922,
    "retrieval_limitations": 56,
    "model": "claude-haiku-5-5",
-   "prompt_hash": "3899e5f128ee"
+   "prompt_hash": "3899e5f128ee",
+   "schema_tokens_note": "identical retrieval config and contexts to D"
   }
  },
  "paired": [

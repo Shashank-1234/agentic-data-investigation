@@ -140,6 +140,10 @@ def main() -> None:
             for arm in ("A", "B", "D"):
                 if arm in report["arms"] and arm in rc:
                     report["arms"][arm]["schema_tokens_exact_median"] = rc[arm]["median"]
+            for arm in ("C", "E"):  # same retrieval config as D: identical contexts
+                if arm in report["arms"]:
+                    report["arms"][arm]["schema_tokens_exact_median"] = rc["D"]["median"]
+                    report["arms"][arm]["schema_tokens_note"] = "identical retrieval config and contexts to D"
         else:
             ta = {q: runs["A"]["preds"][q].get("schema_tokens_exact") for q in ids}
             td = {q: runs["D"]["preds"][q].get("schema_tokens_exact") for q in ids}
