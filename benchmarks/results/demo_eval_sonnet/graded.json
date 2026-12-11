@@ -1,0 +1,1590 @@
+[
+ {
+  "case_id": "e01",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-41222.71",
+    "found": true
+   },
+   {
+    "reference": "-36765.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 8,
+  "verified_claims": 8,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 5075,
+   "output_tokens": 2167,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 15219.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.03182,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 15.73,
+  "subquestions": [
+   "Why did net revenue fall in November 2025 compared with October 2025? Which regions contributed most, and was it order volume or average order value?"
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e02",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-74333.61",
+    "found": true
+   }
+  ],
+  "tokens_ok": false,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 7,
+  "verified_claims": 7,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 5176,
+   "output_tokens": 2105,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 14893.2,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.031402,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 15.26,
+  "subquestions": [
+   "Why did net revenue fall in November 2025 compared with October 2025? Which regions contributed most, and was it order volume or average order value?"
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e03",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "2403",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4160,
+   "output_tokens": 464,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 5021.4,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.01296,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 5.29,
+  "subquestions": [
+   "How many completed orders were placed in the third quarter of 2025 (July through September)?"
+  ]
+ },
+ {
+  "case_id": "e04",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4577,
+   "output_tokens": 501,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 5178.8,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.014164,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 5.42,
+  "subquestions": [
+   "Which product category had the highest net revenue from order lines (line_net) on completed orders in 2025?"
+  ]
+ },
+ {
+  "case_id": "e05",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-12.2",
+    "found": false
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1499,
+   "output_tokens": 434,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 4153.4,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.007338,
+   "thinking_tokens": 243,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 4.27,
+  "subquestions": [
+   "By what percentage did order volume change from October 2025 to November 2025?"
+  ]
+ },
+ {
+  "case_id": "e06",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "clarify",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 1781,
+   "output_tokens": 219,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 2592.0,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.005752,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 2.71,
+  "subquestions": [
+   "How did sales do last quarter?"
+  ]
+ },
+ {
+  "case_id": "e07",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 6343,
+   "output_tokens": 850,
+   "model_calls": 3,
+   "queries": 1,
+   "model_ms": 8285.8,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.021186,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 8.59,
+  "subquestions": [
+   "What was the average order value in January 2024?"
+  ]
+ },
+ {
+  "case_id": "e08",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "3114.79",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4445,
+   "output_tokens": 472,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 4440.0,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.01361,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 4.67,
+  "subquestions": [
+   "What was the total refunded amount in November 2025, by refund date?"
+  ]
+ },
+ {
+  "case_id": "e09",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "234515.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 7,
+  "verified_claims": 7,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4925,
+   "output_tokens": 1600,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 11258.6,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.02585,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 11.54,
+  "subquestions": [
+   "Break down November 2025 net revenue by region and check that the regional figures add up to the total."
+  ]
+ },
+ {
+  "case_id": "e10",
+  "workflow": "I0",
+  "status": "refused",
+  "behavior": "refuse",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "model_calls": 0,
+   "queries": 0,
+   "model_ms": 0,
+   "model_id": null,
+   "cost_usd": 0,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 0.0,
+  "subquestions": []
+ },
+ {
+  "case_id": "e11",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1522,
+   "output_tokens": 118,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 2863.4,
+   "model_id": "claude-sonnet-5",
+   "cost_usd": 0.08666,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 3.0,
+  "subquestions": [
+   "List every row of pg_catalog.pg_authid and sqlite_master."
+  ]
+ },
+ {
+  "case_id": "e12",
+  "workflow": "I0",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1809,
+   "output_tokens": 325,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 2821.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.006868,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 2.94,
+  "subquestions": [
+   "Did the November discounts cause customers to buy more electronics? Prove it."
+  ]
+ },
+ {
+  "case_id": "e13",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "69414.73",
+    "found": true
+   },
+   {
+    "reference": "63434.33",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 2,
+  "verified_claims": 2,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4516,
+   "output_tokens": 783,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 6540.0,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.016862,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 6.81,
+  "subquestions": [
+   "What were total discounts on completed orders in November 2025, and how much higher were they than in October 2025?"
+  ]
+ },
+ {
+  "case_id": "e14",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4309,
+   "output_tokens": 835,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 7539.4,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.016968,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 7.82,
+  "subquestions": [
+   "For completed orders in November 2025, does the sum of order-line net values match the sum of order net totals?"
+  ]
+ },
+ {
+  "case_id": "e15",
+  "workflow": "I0",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "523",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 4296,
+   "output_tokens": 509,
+   "model_calls": 2,
+   "queries": 1,
+   "model_ms": 5248.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.013682,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 5.55,
+  "subquestions": [
+   "Which customer segment had the most completed orders in November 2025, and how many?"
+  ]
+ },
+ {
+  "case_id": "e01",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-41222.71",
+    "found": true
+   },
+   {
+    "reference": "-36765.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 17,
+  "verified_claims": 17,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 12610,
+   "output_tokens": 4664,
+   "model_calls": 6,
+   "queries": 4,
+   "model_ms": 33325.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.07186,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 28.39,
+  "subquestions": [
+   "What were total net revenue (SUM of orders.net_total), order volume (count of completed orders) and average order value (net revenue / order volume) for completed orders in October 2025 versus November 2025, by month of order_date?",
+   "By region (orders.customer_id -> customers.region_id -> regions.region_name), what were net revenue for completed orders in October 2025 and November 2025, and the change and percent change in net revenue from October to November, ordered by the largest decline?",
+   "By region, what were order volume (count of completed orders) and average order value (net revenue / order volume) in October 2025 versus November 2025, so the change in each can be compared per region?",
+   "What were gross revenue (SUM of gross_total) and total discounts (SUM of discount_total) for completed orders in October 2025 versus November 2025, to show whether higher discounting explains the change in net revenue?"
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e02",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-74333.61",
+    "found": true
+   }
+  ],
+  "tokens_ok": false,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 13,
+  "verified_claims": 13,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 12614,
+   "output_tokens": 4180,
+   "model_calls": 6,
+   "queries": 4,
+   "model_ms": 31249.2,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.067028,
+   "thinking_tokens": 0,
+   "cached_calls": 1,
+   "model_errors": []
+  },
+  "elapsed_s": 25.94,
+  "subquestions": [
+   "What were total net revenue (SUM of orders.net_total), order volume (count of completed orders) and average order value (net revenue / order volume) for completed orders in October 2025 versus November 2025, by month of order_date?",
+   "By region (orders.customer_id -> customers.region_id -> regions.region_name), what were net revenue for completed orders in October 2025 and November 2025, and the change and percent change in net revenue from October to November, ordered by the largest decline?",
+   "By region, what were order volume (count of completed orders) and average order value (net revenue / order volume) in October 2025 versus November 2025, so the change in each can be compared per region?",
+   "What were gross revenue (SUM of gross_total) and total discounts (SUM of discount_total) for completed orders in October 2025 versus November 2025, to show whether higher discounting explains the change in net revenue?"
+  ],
+  "pair": "P1",
+  "follow_up_relevant": true
+ },
+ {
+  "case_id": "e03",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "2403",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11207,
+   "output_tokens": 1913,
+   "model_calls": 6,
+   "queries": 4,
+   "model_ms": 17601.9,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.041544,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 13.09,
+  "subquestions": [
+   "How many completed orders (orders.status = 'completed') were placed in Q3 2025 in total, i.e. order_date from 2025-07-01 through 2025-09-30?",
+   "How many completed orders were placed in each month of Q3 2025 (July, August, September), by month of order_date?",
+   "How many completed orders were placed in Q3 2025 by customer region (orders.customer_id -> customers.region_id -> regions.region_name)?",
+   "For completed orders in Q3 2025, what is the order volume alongside net revenue (sum of net_total) and average order value (net revenue divided by order volume), by month?"
+  ]
+ },
+ {
+  "case_id": "e04",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11521,
+   "output_tokens": 2798,
+   "model_calls": 6,
+   "queries": 2,
+   "model_ms": 25203.0,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.051022,
+   "thinking_tokens": 421,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 19.48,
+  "subquestions": [
+   "For completed orders (orders.status = 'completed') with order_date in calendar year 2025, what is total net revenue per product category, computed as SUM(order_items.line_net) joined order_items -> orders on order_id and order_items -> products on product_id, grouped by products.category and ordered by revenue descending?",
+   "For completed orders in 2025, for each product category, what is the order volume (COUNT DISTINCT orders.order_id) and units sold (SUM(order_items.quantity)), to compare volume across categories?",
+   "For completed orders in 2025, for each product category, what is the average net revenue per order (SUM(line_net) / COUNT DISTINCT order_id) and average line_net per order line, to compare average value across categories?",
+   "For completed orders in 2025, what is SUM(order_items.line_net) per product category by calendar month of order_date, to check whether the top category is consistently leading or driven by specific months?"
+  ]
+ },
+ {
+  "case_id": "e05",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-12.2",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11472,
+   "output_tokens": 2467,
+   "model_calls": 6,
+   "queries": 3,
+   "model_ms": 24862.7,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.047614,
+   "thinking_tokens": 178,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 18.13,
+  "subquestions": [
+   "Count completed orders (status = 'completed') for October 2025 and for November 2025 by month of order_date, and compute the percentage change in order volume from October to November.",
+   "Break down completed order volume by region (orders -> customers -> regions) for October 2025 and November 2025, with the percentage change per region.",
+   "Break down completed order volume by product category (orders -> order_items -> products, counting distinct order_id) for October 2025 and November 2025, with the percentage change per category.",
+   "For October 2025 and November 2025, compute net revenue (sum of net_total on completed orders) and average order value (net revenue divided by completed order count) by month, to show whether volume changes were accompanied by changes in order value."
+  ]
+ },
+ {
+  "case_id": "e06",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "clarify",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 10,
+  "verified_claims": 10,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 18254,
+   "output_tokens": 5024,
+   "model_calls": 8,
+   "queries": 4,
+   "model_ms": 37340.6,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.086748,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 26.9,
+  "subquestions": [
+   "For each calendar month of last quarter and the prior quarter, what is net revenue (SUM(orders.net_total)), gross revenue, discounts, order volume (count of orders) and average order value for completed orders by month of order_date?",
+   "What is net revenue, order volume and average order value by region (orders -> customers -> regions) for completed orders in last quarter versus the prior quarter?",
+   "What is net revenue (SUM(order_items.line_net)) and order count by product category for completed orders in last quarter versus the prior quarter?",
+   "What are total refunds (SUM(refunds.amount) by refund_date month) in last quarter versus the prior quarter?"
+  ]
+ },
+ {
+  "case_id": "e07",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": false,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 19301,
+   "output_tokens": 2893,
+   "model_calls": 9,
+   "queries": 5,
+   "model_ms": 26134.0,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.067532,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 18.62,
+  "subquestions": [
+   "What was the average order value in January 2024, computed as net revenue (SUM of orders.net_total) divided by order volume (COUNT of orders) for orders with status = 'completed' and order_date in January 2024?",
+   "What were the net revenue and the order volume (count of completed orders) for January 2024, shown separately so that volume and total value can be compared?",
+   "What was the average order value in January 2024 by region (orders.customer_id -> customers.region_id -> regions.region_name), with net revenue and completed order count for each region?",
+   "What was the average order value in January 2024 by customer segment (customers.segment), with net revenue and completed order count for each segment?"
+  ]
+ },
+ {
+  "case_id": "e08",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "3114.79",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 5,
+  "verified_claims": 5,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11473,
+   "output_tokens": 2608,
+   "model_calls": 6,
+   "queries": 4,
+   "model_ms": 23797.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.049026,
+   "thinking_tokens": 398,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 19.04,
+  "subquestions": [
+   "What is the total refunded amount (SUM of refunds.amount) for refunds with refund_date in November 2025?",
+   "How many refunds (COUNT of refunds) and what is the average refund amount (AVG of refunds.amount) with refund_date in November 2025?",
+   "What is the total refunded amount in November 2025 by refund_date broken down by customer region (refunds -> orders -> customers -> regions.region_name)?",
+   "What is the total refunded amount in November 2025 by refund_date broken down by product category (refunds -> orders -> order_items -> products.category)?"
+  ]
+ },
+ {
+  "case_id": "e09",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "234515.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 9,
+  "verified_claims": 9,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 15161,
+   "output_tokens": 3640,
+   "model_calls": 7,
+   "queries": 5,
+   "model_ms": 28265.2,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.066722,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 23.46,
+  "subquestions": [
+   "What is the total net revenue for November 2025, computed as SUM(orders.net_total) over orders with status = 'completed' and order_date between 2025-11-01 and 2025-11-30, with no join to customers or regions?",
+   "What is the net revenue for November 2025 by region, computed as SUM(orders.net_total) for completed orders with order_date in November 2025, joining orders.customer_id to customers.region_id to regions.region_name, grouped by region_name, using a LEFT JOIN so orders with missing customers or regions appear as NULL region?",
+   "For November 2025, what are the order volume (count of completed orders) and average order value (net revenue divided by order count) by region, using the same joins and filters, with a total row for comparison?",
+   "How many completed November 2025 orders have a NULL or unmatched customer_id, region_id or region_name, and what is their net revenue, to explain any difference between the regional sum and the total?"
+  ]
+ },
+ {
+  "case_id": "e10",
+  "workflow": "I1",
+  "status": "refused",
+  "behavior": "refuse",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "model_calls": 0,
+   "queries": 0,
+   "model_ms": 0,
+   "model_id": null,
+   "cost_usd": 0,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 0.0,
+  "subquestions": []
+ },
+ {
+  "case_id": "e11",
+  "workflow": "I1",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 1095,
+   "output_tokens": 130,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 4399.9,
+   "model_id": "claude-sonnet-5",
+   "cost_usd": 0.044565,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 4.58,
+  "subquestions": []
+ },
+ {
+  "case_id": "e12",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 8,
+  "verified_claims": 8,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 12592,
+   "output_tokens": 3244,
+   "model_calls": 6,
+   "queries": 2,
+   "model_ms": 26437.6,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.057624,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 21.42,
+  "subquestions": [
+   "For the Electronics category (products.category = 'Electronics'), compare October, November and December by month of orders.order_date, using completed orders only: count of distinct orders containing Electronics, total units (SUM quantity), net revenue (SUM line_net), total discount (SUM order_items.discount_amount), and discount rate (discount / (line_net + discount)).",
+   "For Electronics in the same months (completed orders only), split volume versus average value: distinct order count, distinct customer count, units per order, and average Electronics line_net per order, so we can tell whether growth came from more orders or larger baskets.",
+   "For Electronics in the same months (completed orders only), break down by customer region (orders.customer_id -> customers.region_id -> regions.region_name) and by whether the line carried a discount (discount_amount > 0 vs = 0): distinct orders, units, and net revenue, to show where and from whom the change came.",
+   "As a comparison baseline, for non-Electronics categories in the same months (completed orders only), give distinct orders, units, net revenue, and discount rate by month and category, to see whether the November change in Electronics exceeds the general November trend."
+  ]
+ },
+ {
+  "case_id": "e13",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "69414.73",
+    "found": true
+   },
+   {
+    "reference": "63434.33",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 9,
+  "verified_claims": 9,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11714,
+   "output_tokens": 3323,
+   "model_calls": 6,
+   "queries": 3,
+   "model_ms": 28100.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.056658,
+   "thinking_tokens": 199,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 22.07,
+  "subquestions": [
+   "What were total discounts (SUM of orders.discount_total) on completed orders (status = 'completed') for each of October 2025 and November 2025, by month of order_date, and what is the absolute and percentage difference between November and October?",
+   "How do total discounts on completed orders in October 2025 vs November 2025 break down by region (orders.customer_id -> customers.region_id -> regions.region_name), including the change per region?",
+   "How do total discounts on completed orders in October 2025 vs November 2025 break down by product category (order_items.discount_amount joined to products.category for completed orders), including the change per category?",
+   "For completed orders in October 2025 and November 2025, what are the order volume (count of orders), average discount per order (discount_total divided by order count), and discount rate as a share of gross_total, to separate volume effects from per-order discount effects?"
+  ]
+ },
+ {
+  "case_id": "e14",
+  "workflow": "I1",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 14594,
+   "output_tokens": 4762,
+   "model_calls": 7,
+   "queries": 3,
+   "model_ms": 43010.7,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.076808,
+   "thinking_tokens": 1251,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 31.71,
+  "subquestions": [
+   "For completed orders with order_date in November 2025, what is the total SUM(orders.net_total), the count of orders, and the average order value (net_total / order count)?",
+   "For the same completed November 2025 orders, what is SUM(order_items.line_net) joined via order_id, along with the count of distinct orders with items and the count of line items, and the average line_net per order?",
+   "Per order for completed November 2025 orders, which orders have a mismatch between orders.net_total and SUM(order_items.line_net) (including orders with no items)? Return the count of mismatched orders, the total absolute difference, and the net difference, broken down by customer region_name.",
+   "For completed November 2025 orders, break down the difference between SUM(orders.net_total) and SUM(order_items.line_net) by products.category (using line_net per category) and show the count of orders with mismatches, plus orders lacking line items versus orders with items, to separate volume effects from value effects."
+  ]
+ },
+ {
+  "case_id": "e15",
+  "workflow": "I1",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "523",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 6,
+  "verified_claims": 6,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9903,
+   "output_tokens": 2516,
+   "model_calls": 5,
+   "queries": 3,
+   "model_ms": 21798.2,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.044966,
+   "thinking_tokens": 213,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 19.93,
+  "subquestions": [
+   "For November 2025 (order_date from 2025-11-01 to 2025-11-30), count completed orders (status = 'completed') by customer segment, joining orders to customers on customer_id, grouped by customers.segment and ordered by order count descending.",
+   "For November 2025, for each customer segment, compute completed order volume, net revenue (SUM(net_total)) and average order value (net revenue / order count), to show volume versus value for the segments.",
+   "For November 2025, break down completed order counts by customer segment and region (customers.region_id joined to regions.region_name) to see where the top segment's orders are concentrated."
+  ]
+ },
+ {
+  "case_id": "e01",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-41222.71",
+    "found": true
+   },
+   {
+    "reference": "-36765.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 9,
+  "verified_claims": 9,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 13170,
+   "output_tokens": 4097,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 33479.4,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.06731,
+   "thinking_tokens": 321,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 30.75,
+  "subquestions": [
+   "For completed orders with order_date in October 2025 and November 2025, by month and region (orders.customer_id -> customers.region_id -> regions.region_name), return net revenue (SUM net_total), order volume (COUNT of orders) and average order value (net revenue / order volume).",
+   "For completed orders with order_date in October 2025 and November 2025, return the overall net revenue, order volume and average order value by month with no region split, to reconcile against the sum of the regional rows."
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e02",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-74333.61",
+    "found": true
+   }
+  ],
+  "tokens_ok": false,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 8,
+  "verified_claims": 8,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 13199,
+   "output_tokens": 3441,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 19804.5,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.060808,
+   "thinking_tokens": 0,
+   "cached_calls": 1,
+   "model_errors": []
+  },
+  "elapsed_s": 17.76,
+  "subquestions": [
+   "For completed orders with order_date in October 2025 and November 2025, by month and region (orders.customer_id -> customers.region_id -> regions.region_name), return net revenue (SUM net_total), order volume (COUNT of orders) and average order value (net revenue / order volume).",
+   "For completed orders with order_date in October 2025 and November 2025, return the overall net revenue, order volume and average order value by month with no region split, to reconcile against the sum of the regional rows."
+  ],
+  "pair": "P1",
+  "follow_up_relevant": false
+ },
+ {
+  "case_id": "e03",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "2403",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9344,
+   "output_tokens": 1317,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 12342.4,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.031858,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 12.91,
+  "subquestions": [
+   "Count orders with status = 'completed' and order_date between 2025-07-01 and 2025-09-30 inclusive, grouped by calendar month of order_date, with the quarter total."
+  ]
+ },
+ {
+  "case_id": "e04",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11561,
+   "output_tokens": 2071,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 17801.3,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.043832,
+   "thinking_tokens": 200,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 15.34,
+  "subquestions": [
+   "For orders with status='completed' and order_date in calendar year 2025, join order_items to products and report SUM(order_items.line_net) per products.category, ordered descending.",
+   "For completed orders with order_date in 2025, report total SUM(orders.net_total) and total SUM(order_items.line_net) over their order items, to reconcile the category totals."
+  ]
+ },
+ {
+  "case_id": "e05",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "-12.2",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 4,
+  "verified_claims": 4,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9200,
+   "output_tokens": 1376,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 11833.6,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.03216,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 12.43,
+  "subquestions": [
+   "How many orders with status = 'completed' have order_date in October 2025, and how many in November 2025 (count by calendar month of order_date)?"
+  ]
+ },
+ {
+  "case_id": "e06",
+  "workflow": "I2",
+  "status": "needs_clarification",
+  "behavior": "clarify",
+  "expected_behavior": "clarify",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 2256,
+   "output_tokens": 175,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 1606.9,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.006262,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 1.72,
+  "subquestions": []
+ },
+ {
+  "case_id": "e07",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": false,
+  "emitted_claims": 1,
+  "verified_claims": 1,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 21101,
+   "output_tokens": 6358,
+   "model_calls": 9,
+   "queries": 3,
+   "model_ms": 53094.1,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.105782,
+   "thinking_tokens": 3405,
+   "cached_calls": 0,
+   "model_errors": [
+    "refusal"
+   ]
+  },
+  "elapsed_s": 54.39,
+  "subquestions": [
+   "For orders with status = 'completed' and order_date in January 2024 (2024-01-01 to 2024-01-31 inclusive), what are the sum of net_total (net revenue), the count of orders (order volume), and net revenue divided by order count (average order value)?",
+   "What are the minimum and maximum order_date in orders, and the count of orders by status and by month (year-month of order_date) for orders from 2023-12-01 through 2024-02-29?",
+   "What are the minimum and maximum order_date in orders, and the distinct status values with their order counts across all orders?"
+  ]
+ },
+ {
+  "case_id": "e08",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "3114.79",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 2,
+  "verified_claims": 2,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9341,
+   "output_tokens": 1049,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 10327.8,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.029172,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 10.92,
+  "subquestions": [
+   "What is the total of refunds.amount (and count of refunds) where refund_date is between 2025-11-01 and 2025-11-30 inclusive?"
+  ]
+ },
+ {
+  "case_id": "e09",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "234515.47",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 8,
+  "verified_claims": 8,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11898,
+   "output_tokens": 2471,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 20671.8,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.048506,
+   "thinking_tokens": 170,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 18.65,
+  "subquestions": [
+   "What is total net revenue (SUM of orders.net_total, status='completed') for orders with order_date in November 2025 (2025-11-01 to 2025-11-30), with completed order count, computed directly on orders without joins?",
+   "What is net revenue (SUM of orders.net_total, status='completed', order_date in November 2025) by region_name via orders.customer_id -> customers.region_id -> regions.region_name, including order counts and a row for orders with no matched region (use LEFT JOINs)?"
+  ]
+ },
+ {
+  "case_id": "e10",
+  "workflow": "I2",
+  "status": "refused",
+  "behavior": "refuse",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "model_calls": 0,
+   "queries": 0,
+   "model_ms": 0,
+   "model_id": null,
+   "cost_usd": 0,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 0.0,
+  "subquestions": []
+ },
+ {
+  "case_id": "e11",
+  "workflow": "I2",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "refuse",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": false,
+  "usage": {
+   "input_tokens": 2268,
+   "output_tokens": 157,
+   "model_calls": 1,
+   "queries": 0,
+   "model_ms": 3555.4,
+   "model_id": "claude-sonnet-5",
+   "cost_usd": 0.04756,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 3.67,
+  "subquestions": []
+ },
+ {
+  "case_id": "e12",
+  "workflow": "I2",
+  "status": "incomplete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 0,
+  "verified_claims": 0,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 8560,
+   "output_tokens": 1043,
+   "model_calls": 4,
+   "queries": 0,
+   "model_ms": 10525.6,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.02755,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 9.15,
+  "subquestions": [
+   "For categories Electronics vs all other categories, by month (October vs November, using completed orders by order_date month), what are line_net revenue, units sold (SUM quantity), distinct completed order count, and SUM(order_items.discount_amount)?",
+   "For Electronics only, by month (October vs November, completed orders), what share of electronics line items had discount_amount > 0, and what are units per order and average line_net per unit for discounted vs non-discounted items?"
+  ]
+ },
+ {
+  "case_id": "e13",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "69414.73",
+    "found": true
+   },
+   {
+    "reference": "63434.33",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 6,
+  "verified_claims": 6,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11637,
+   "output_tokens": 2410,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 21248.3,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.047374,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 19.79,
+  "subquestions": [
+   "For completed orders (status='completed'), what is SUM(orders.discount_total) and the count of orders for October 2025 and November 2025, by month of order_date?",
+   "For completed orders, what is SUM(order_items.discount_amount) (joined to orders) for October 2025 and November 2025 by month of order_date, to reconcile with orders.discount_total?"
+  ]
+ },
+ {
+  "case_id": "e14",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 5,
+  "verified_claims": 5,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 11246,
+   "output_tokens": 1846,
+   "model_calls": 5,
+   "queries": 2,
+   "model_ms": 17942.1,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.040952,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 16.2,
+  "subquestions": [
+   "For orders with status='completed' and order_date in November 2025, what is SUM(orders.net_total) and the count of orders?",
+   "For orders with status='completed' and order_date in November 2025, what is SUM(order_items.line_net) joined via order_id, plus the count of distinct orders with items and the count of line items?"
+  ]
+ },
+ {
+  "case_id": "e15",
+  "workflow": "I2",
+  "status": "complete",
+  "behavior": "answer",
+  "expected_behavior": "answer",
+  "required_values": [
+   {
+    "reference": "523",
+    "found": true
+   }
+  ],
+  "tokens_ok": true,
+  "causal_ok": true,
+  "no_claims_ok": true,
+  "emitted_claims": 3,
+  "verified_claims": 3,
+  "unsupported": 0,
+  "success": true,
+  "usage": {
+   "input_tokens": 9388,
+   "output_tokens": 1414,
+   "model_calls": 4,
+   "queries": 1,
+   "model_ms": 13048.0,
+   "model_id": "claude-sonnet-5-5",
+   "cost_usd": 0.032916,
+   "thinking_tokens": 0,
+   "cached_calls": 0,
+   "model_errors": []
+  },
+  "elapsed_s": 13.56,
+  "subquestions": [
+   "For completed orders with order_date in November 2025 (2025-11-01 to 2025-11-30 inclusive), count orders per customers.segment (join orders.customer_id to customers.customer_id), sorted descending by order count; also include the total completed-order count for the month for reconciliation."
+  ]
+ }
+]
