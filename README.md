@@ -93,7 +93,7 @@ Primary benchmark: **BIRD Mini-Dev SQLite, original 500 SELECT-only release** (1
   | hybrid (declared default) | 0.978 → 0.996 | 0.987 | 0.972 | 56.5% |
 
   *Estimated at chars/4 and measured against the full rendered schema. This is not the resume `sqlContext` metric, which needs the provider tokenizer on evaluated question pairs.
-- **Tests:** fake model, the spend guard, schema contracts and security tests (194 locally, plus 24 Postgres role/runner tests against PostgreSQL 17). CI runs them all.
+- **Tests:** fake model, the spend guard, schema contracts and security tests (195 locally, plus 24 Postgres role/runner tests against PostgreSQL 17). CI runs them all.
 - The 2026 revision (secondary, `--release 2026`) has its own committed checks: scorer controls, and dev recall in `benchmarks/results/retrieval_recall_dev.json`.
 
 Fake-model runs (`provider: fake`) only check the harness, and they're labeled that way in every manifest. They aren't model results.
