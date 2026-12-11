@@ -1,0 +1,31 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: demo
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-admin-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d demo" --health-interval 2s --health-retries 30
+    env:
+      PG_ADMIN_DSN: postgresql://postgres:ci-admin-only@localhost:5432/demo
+      DEMO_PG_RO_PASSWORD: ci-readonly-only
+      DEMO_PG_DSN: postgresql://analyst_ro:ci-readonly-only@localhost:5432/demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.9"
+      - run: uv sync --frozen
+      - run: uv run python fixtures/commerce/generate.py --out data/fixtures/commerce
+      - run: uv run python -m fixtures.commerce.pg_setup
+      # Fake model + synthetic data only; live-model evaluation is opt-in and never runs in CI.
+      - run: uv run pytest -q
