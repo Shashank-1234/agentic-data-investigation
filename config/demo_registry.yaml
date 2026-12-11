@@ -1,0 +1,16 @@
+# Demo-purpose registry (synthetic data only). Paths are fixed by the operator; never user input.
+databases:
+  - db_id: commerce_volume_west
+    dialect: sqlite
+    purpose: demo
+    path: ../data/fixtures/commerce/commerce_volume_west.sqlite
+    glossary: ../fixtures/commerce/glossary.yaml
+    descriptions: ../fixtures/commerce/descriptions.yaml
+    description: Synthetic commerce snapshot A (2025, 12 months)
+  - db_id: commerce_discount_electronics
+    dialect: sqlite
+    purpose: demo
+    path: ../data/fixtures/commerce/commerce_discount_electronics.sqlite
+    glossary: ../fixtures/commerce/glossary.yaml
+    descriptions: ../fixtures/commerce/descriptions.yaml
+    description: Synthetic commerce snapshot B (2025, 12 months)

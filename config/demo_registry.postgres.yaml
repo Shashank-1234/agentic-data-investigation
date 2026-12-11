@@ -1,0 +1,19 @@
+# Demo registry backed by PostgreSQL (docker compose). The DSN comes from DEMO_PG_DSN and must use
+# the read-only role created by fixtures/commerce/pg_roles.sql. Each scenario is an immutable schema.
+databases:
+  - db_id: commerce_volume_west
+    dialect: postgres
+    purpose: demo
+    dsn_env: DEMO_PG_DSN
+    pg_schema: commerce_volume_west
+    glossary: ../fixtures/commerce/glossary.yaml
+    descriptions: ../fixtures/commerce/descriptions.yaml
+    description: Synthetic commerce snapshot A (2025, 12 months)
+  - db_id: commerce_discount_electronics
+    dialect: postgres
+    purpose: demo
+    dsn_env: DEMO_PG_DSN
+    pg_schema: commerce_discount_electronics
+    glossary: ../fixtures/commerce/glossary.yaml
+    descriptions: ../fixtures/commerce/descriptions.yaml
+    description: Synthetic commerce snapshot B (2025, 12 months)
