@@ -151,7 +151,7 @@ class Investigator:
         b.reserve_model_call()
         resp = self.model.generate(system, [{"role": "user", "content": user}], schema,
                                    CallBudget(max_out, max(1.0, b.remaining_s())))
-        b.record_tokens(resp.input_tokens, resp.output_tokens)
+        b.record_tokens(resp.input_tokens, resp.output_tokens, resp.cost_usd or 0.0)
         self._ctx.usage.append((resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.served_by or resp.model_id,
                                 resp.cost_usd, resp.thinking_tokens, resp.cached, resp.error))
         if not resp.ok:

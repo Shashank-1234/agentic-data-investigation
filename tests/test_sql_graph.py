@@ -203,3 +203,16 @@ def test_sqlite_checkpoint_persists_state(deps, tmp_path):
     assert snap.values["budget"]["expires_at_wall"] > 0
     assert "deadline" not in str(snap.values["budget"])  # no process-local monotonic time persisted
     conn.close()
+
+
+def test_run_budget_accumulates_model_cost(deps):
+    a, m = agent(deps, [gen("SELECT revenue FROM orders"), gen("SELECT SUM(net_total) FROM orders")])
+    orig = m.generate
+
+    def priced(*args, **kw):
+        r = orig(*args, **kw)
+        r.cost_usd = 0.002
+        return r
+    m.generate = priced
+    s = a.run("toy", "total revenue")
+    assert s["budget"]["cost_usd"] == pytest.approx(0.004)

@@ -178,7 +178,7 @@ class SqlAgent:
         resp = self.model.generate(sql_system(state["dialect"], self.config.benchmark), messages,
                                    SqlGeneration, CallBudget(self.config.max_output_tokens,
                                                              max(1.0, b.remaining_s())))
-        b.record_tokens(resp.input_tokens, resp.output_tokens)
+        b.record_tokens(resp.input_tokens, resp.output_tokens, resp.cost_usd or 0.0)
         self._last_usage = (resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.served_by or resp.model_id,
                             resp.cost_usd, resp.thinking_tokens, resp.cached, resp.error)
         if not resp.ok:
