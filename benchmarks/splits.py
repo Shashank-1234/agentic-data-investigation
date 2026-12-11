@@ -39,6 +39,20 @@ def stratified_pick(rows: list[dict], n: int, salt: str) -> list[int]:
     picked = []
     for k, v in strata.items():
         picked.extend(r["question_id"] for r in v[: alloc[k]])
+    # The official scorer divides by per-difficulty counts: guarantee >= 1 case per difficulty,
+    # swapping out the lowest-priority case of the largest difficulty bucket.
+    by_id = {r["question_id"]: r for r in rows}
+    for diff in sorted({r["difficulty"] for r in rows}):
+        if any(by_id[q]["difficulty"] == diff for q in picked):
+            continue
+        cand = sorted((r for r in rows if r["difficulty"] == diff), key=lambda r: _key(r["question_id"], salt))
+        counts = defaultdict(int)
+        for q in picked:
+            counts[by_id[q]["difficulty"]] += 1
+        big = max(counts, key=lambda d: (counts[d], d))
+        drop = max((q for q in picked if by_id[q]["difficulty"] == big), key=lambda q: _key(q, salt))
+        picked.remove(drop)
+        picked.append(cand[0]["question_id"])
     return sorted(picked)
 
 
