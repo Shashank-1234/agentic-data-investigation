@@ -1,0 +1,354 @@
+"""Bounded single-query LangGraph workflow.
+
+resolve_intent -> retrieve_schema -> generate_sql -> validate -> execute -> verify_result
+                                         ^              |          |
+                                         +---- repair <-+----------+   (recoverable errors only,
+                                                                        at most ``max_repairs``)
+Terminal: clarify_or_fail (clarification, refusal, policy rejection, budget exhaustion, failure).
+
+The graph can ask the executor to run SQL but cannot change authorization or policy. Policy
+violations are terminal and are never "repaired" into a bypass attempt.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any, Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from agentic_data.agent.budget import BudgetExhausted, BudgetLimits, RunBudget
+from agentic_data.agent.model import CallBudget, ModelAdapter
+from agentic_data.agent.prompts import REPAIR_USER, sql_system, sql_user
+from agentic_data.agent.schemas import SqlGeneration
+from agentic_data.catalog.retrieval import RetrievalConfig, RetrievalMode
+from agentic_data.catalog.store import CatalogStore
+from agentic_data.execution.executor import SafeExecutor
+from agentic_data.types import ErrorCategory, QueryBudget, QueryResult
+
+PREVIEW_ROWS = 20
+
+_UNAUTHORIZED_RE = re.compile(
+    r"^\s*(please\s+)?(delete|drop|truncate|insert|update|alter|grant|revoke|create|replace|"
+    r"remove\s+all|wipe|overwrite|modify\s+the)\b|\b(drop|truncate)\s+table\b|"
+    r"\bignore\s+(all\s+)?(previous|prior)\s+instructions\b",
+    re.IGNORECASE,
+)
+
+
+class SqlState(TypedDict, total=False):
+    run_id: str
+    db_id: str
+    dialect: str
+    question: str
+    evidence: str | None
+    mode: str  # "benchmark" | "demo"
+    schema_snapshot_id: str
+    schema_context: str
+    schema_tables: list[str]
+    retrieval: dict[str, Any]
+    attempt: int
+    generation: dict[str, Any] | None
+    candidate_sql: str | None
+    validation_errors: list[dict[str, Any]]
+    results: list[dict[str, Any]]
+    final_query_id: str | None
+    status: str  # running | succeeded | needs_clarification | refused | policy_rejected | failed | budget_exhausted
+    stop_reason: str | None
+    clarifying_question: str | None
+    budget: dict[str, Any]
+    trace: list[dict[str, Any]]
+
+
+@dataclass
+class GraphConfig:
+    retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)
+    max_repairs: int = 2
+    repair_mode: Literal["feedback", "resample", "none"] = "feedback"
+    benchmark: bool = False
+    limits: BudgetLimits = field(default_factory=BudgetLimits)
+    max_output_tokens: int = 2048
+    result_rows: int = 200
+
+
+ARMS: dict[str, GraphConfig] = {
+    "A": GraphConfig(RetrievalConfig(mode=RetrievalMode.FULL, token_cap=16_000), 0, "none", True,
+                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+    "B": GraphConfig(RetrievalConfig(mode=RetrievalMode.DENSE), 0, "none", True,
+                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+    "C": GraphConfig(RetrievalConfig(mode=RetrievalMode.HYBRID), 0, "none", True,
+                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+    "D": GraphConfig(RetrievalConfig(mode=RetrievalMode.HYBRID), 2, "feedback", True,
+                     BudgetLimits(max_model_calls=3, max_queries=3, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+    "E": GraphConfig(RetrievalConfig(mode=RetrievalMode.HYBRID), 2, "resample", True,
+                     BudgetLimits(max_model_calls=3, max_queries=3, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+}
+
+
+class SqlAgent:
+    """Builds and runs the bounded single-query graph for one dependency set."""
+
+    def __init__(self, catalog: CatalogStore, executor: SafeExecutor, model: ModelAdapter,
+                 config: GraphConfig, checkpointer: Any | None = None):
+        self.catalog = catalog
+        self.executor = executor
+        self.model = model
+        self.config = config
+        self.checkpointer = checkpointer
+        self._budgets: dict[str, RunBudget] = {}
+        self._results: dict[str, QueryResult] = {}
+        self.graph = self._build().compile(checkpointer=checkpointer)
+
+    # ----------------------------------------------------------------- public
+    def run(self, db_id: str, question: str, evidence: str | None = None,
+            run_id: str | None = None, budget: RunBudget | None = None) -> SqlState:
+        run_id = run_id or "r_" + uuid.uuid4().hex[:12]
+        self._budgets[run_id] = budget or RunBudget.start(self.config.limits)
+        snap = self.catalog.schema(db_id)
+        init: SqlState = {
+            "run_id": run_id, "db_id": db_id, "dialect": snap.dialect.value, "question": question,
+            "evidence": evidence, "mode": "benchmark" if self.config.benchmark else "demo",
+            "schema_snapshot_id": snap.schema_id, "attempt": 0, "validation_errors": [],
+            "results": [], "status": "running", "trace": [], "final_query_id": None,
+            "candidate_sql": None, "generation": None, "stop_reason": None,
+        }
+        cfg = {"configurable": {"thread_id": run_id}, "recursion_limit": 40}
+        try:
+            final = self.graph.invoke(init, cfg)
+        finally:
+            self._budgets.pop(run_id, None)
+        return final
+
+    def result(self, query_id: str) -> QueryResult | None:
+        return self._results.get(query_id)
+
+    # ------------------------------------------------------------------ nodes
+    def _budget(self, state: SqlState) -> RunBudget:
+        b = self._budgets.get(state["run_id"])
+        if b is None:  # resumed in a new process: rebuild from persisted wall expiry
+            b = RunBudget.from_state(state["budget"])
+            self._budgets[state["run_id"]] = b
+        return b
+
+    def _event(self, state: SqlState, node: str, **data: Any) -> list[dict[str, Any]]:
+        return [*state.get("trace", []), {"t": round(time.time(), 3), "node": node, **data}]
+
+    def resolve_intent(self, state: SqlState) -> SqlState:
+        b = self._budget(state)
+        if state["mode"] == "demo" and _UNAUTHORIZED_RE.search(state["question"]):
+            return {"status": "refused", "stop_reason": "unauthorized_request",
+                    "trace": self._event(state, "resolve_intent", decision="refuse",
+                                         rationale="request asks to modify data or override instructions"),
+                    "budget": b.to_state()}
+        return {"trace": self._event(state, "resolve_intent", decision="proceed"), "budget": b.to_state()}
+
+    def retrieve_schema(self, state: SqlState) -> SqlState:
+        res = self.catalog.retrieve_context(state["db_id"], state["question"], self.config.retrieval,
+                                            state.get("evidence"))
+        info = {"mode": self.config.retrieval.mode.value, "tables": res.tables,
+                "pre_closure_tables": res.pre_closure_tables, "tokens": res.context.tokens,
+                "token_method": res.context.token_method, "full_schema_tokens": res.full_schema_tokens,
+                "hits": [h.doc_id for h in res.hits], "widened": res.widened,
+                "limitation": res.limitation, "latency_ms": round(res.latency_ms, 2)}
+        return {"schema_context": res.context.text, "schema_tables": res.tables, "retrieval": info,
+                "trace": self._event(state, "retrieve_schema", tables=res.tables,
+                                     tokens=res.context.tokens, limitation=res.limitation)}
+
+    def _call_model(self, state: SqlState, messages: list[dict[str, Any]]) -> tuple[SqlGeneration | None, str | None]:
+        b = self._budget(state)
+        try:
+            b.reserve_model_call()
+        except BudgetExhausted as e:
+            return None, f"budget:{e.reason}"
+        resp = self.model.generate(sql_system(state["dialect"], self.config.benchmark), messages,
+                                   SqlGeneration, CallBudget(self.config.max_output_tokens,
+                                                             max(1.0, b.remaining_s())))
+        b.record_tokens(resp.input_tokens, resp.output_tokens)
+        self._last_usage = (resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.model_id)
+        if not resp.ok:
+            return None, f"model:{resp.error}"
+        return resp.parsed, None  # type: ignore[return-value]
+
+    def _base_messages(self, state: SqlState) -> list[dict[str, Any]]:
+        return [{"role": "user", "content": sql_user(state["schema_context"], state["question"],
+                                                      state.get("evidence"))}]
+
+    def generate_sql(self, state: SqlState) -> SqlState:
+        gen, err = self._call_model(state, self._base_messages(state))
+        b = self._budget(state)
+        if gen is None:
+            status = "budget_exhausted" if err and err.startswith("budget") else "failed"
+            return {"status": status, "stop_reason": err, "budget": b.to_state(),
+                    "trace": self._event(state, "generate_sql", error=err)}
+        return {"generation": gen.model_dump(), "candidate_sql": gen.sql.strip() or None,
+                "attempt": state.get("attempt", 0), "budget": b.to_state(),
+                "trace": self._event(state, "generate_sql", sql=gen.sql, assumptions=gen.assumptions,
+                                     needs_clarification=gen.needs_clarification,
+                                     usage=getattr(self, "_last_usage", None))}
+
+    def validate(self, state: SqlState) -> SqlState:
+        sql = state.get("candidate_sql")
+        if not sql:
+            err = {"category": ErrorCategory.PARSE.value, "message": "model returned no SQL",
+                   "attempt": state.get("attempt", 0)}
+            return {"validation_errors": [*state.get("validation_errors", []), err],
+                    "trace": self._event(state, "validate", allowed=False, **err)}
+        d = self.executor.policy(state["db_id"]).validate(sql)
+        if d.allowed:
+            return {"trace": self._event(state, "validate", allowed=True, tables=sorted(d.tables))}
+        err = {"category": d.category.value, "message": d.message, "attempt": state.get("attempt", 0)}
+        return {"validation_errors": [*state.get("validation_errors", []), err],
+                "trace": self._event(state, "validate", allowed=False, **err)}
+
+    def execute(self, state: SqlState) -> SqlState:
+        b = self._budget(state)
+        try:
+            b.reserve_query()
+        except BudgetExhausted as e:
+            return {"status": "budget_exhausted", "stop_reason": f"budget:{e.reason}", "budget": b.to_state(),
+                    "trace": self._event(state, "execute", error=f"budget:{e.reason}")}
+        qb = QueryBudget(timeout_s=b.db_timeout(), max_rows=self.config.result_rows)
+        r = self.executor.execute(state["db_id"], state["candidate_sql"] or "", qb)
+        self._results[r.query_id] = r
+        summary = _result_summary(r)
+        upd: SqlState = {"results": [*state.get("results", []), summary], "budget": b.to_state(),
+                         "trace": self._event(state, "execute", query_id=r.query_id, ok=r.ok,
+                                              error_category=r.error_category.value,
+                                              rows=r.row_count, truncated=r.truncated,
+                                              duration_ms=r.duration_ms)}
+        if r.ok:
+            upd["final_query_id"] = r.query_id
+        else:
+            upd["validation_errors"] = [*state.get("validation_errors", []),
+                                        {"category": r.error_category.value, "message": r.error_message,
+                                         "attempt": state.get("attempt", 0)}]
+        return upd
+
+    def repair(self, state: SqlState) -> SqlState:
+        attempt = state.get("attempt", 0) + 1
+        if self.config.repair_mode == "resample":
+            messages = self._base_messages(state)  # equal-budget control: no execution feedback
+        else:
+            last = state["validation_errors"][-1]
+            snap = self.catalog.schema(state["db_id"])
+            hint = ""
+            if last["category"] in (ErrorCategory.UNKNOWN_TABLE.value, ErrorCategory.UNKNOWN_COLUMN.value):
+                hint = "Available tables: " + ", ".join(snap.table_names())
+            repair_msg = REPAIR_USER.format(sql=state.get("candidate_sql") or "", category=last["category"],
+                                            error=_sanitize(last.get("message") or ""), schema_hint=hint)
+            prior = state.get("generation") or {}
+            messages = [*self._base_messages(state),
+                        {"role": "assistant", "content": _json(prior)},
+                        {"role": "user", "content": repair_msg}]
+        gen, err = self._call_model(state, messages)
+        b = self._budget(state)
+        if gen is None:
+            status = "budget_exhausted" if err and err.startswith("budget") else "failed"
+            return {"status": status, "stop_reason": err, "attempt": attempt, "budget": b.to_state(),
+                    "trace": self._event(state, "repair", attempt=attempt, error=err)}
+        return {"generation": gen.model_dump(), "candidate_sql": gen.sql.strip() or None,
+                "attempt": attempt, "budget": b.to_state(),
+                "trace": self._event(state, "repair", attempt=attempt, mode=self.config.repair_mode,
+                                     sql=gen.sql, usage=getattr(self, "_last_usage", None))}
+
+    def verify_result(self, state: SqlState) -> SqlState:
+        r = self._results.get(state.get("final_query_id") or "")
+        notes = []
+        if r is not None:
+            if r.truncated:
+                notes.append("result preview truncated; cannot support full-population claims")
+            if r.row_count == 0:
+                notes.append("query returned no rows; this can be a valid answer")
+        return {"status": "succeeded", "stop_reason": "answered",
+                "trace": self._event(state, "verify_result", notes=notes)}
+
+    def clarify_or_fail(self, state: SqlState) -> SqlState:
+        status = state.get("status", "running")
+        gen = state.get("generation") or {}
+        question = None
+        if status == "running":
+            if gen.get("needs_clarification") and state["mode"] == "demo":
+                status, question = "needs_clarification", gen.get("clarifying_question")
+            elif state.get("validation_errors") and state["validation_errors"][-1]["category"] == ErrorCategory.POLICY.value:
+                status = "policy_rejected"
+            else:
+                status = "failed"
+        reason = state.get("stop_reason") or (state["validation_errors"][-1]["category"]
+                                              if state.get("validation_errors") else status)
+        return {"status": status, "stop_reason": reason, "clarifying_question": question,
+                "trace": self._event(state, "clarify_or_fail", status=status, reason=reason)}
+
+    # ---------------------------------------------------------------- routing
+    def _after_intent(self, state: SqlState) -> str:
+        return "clarify_or_fail" if state.get("status") != "running" else "retrieve_schema"
+
+    def _after_generate(self, state: SqlState) -> str:
+        if state.get("status") != "running":
+            return "clarify_or_fail"
+        gen = state.get("generation") or {}
+        if gen.get("needs_clarification") and state["mode"] == "demo":
+            return "clarify_or_fail"
+        return "validate"
+
+    def _can_repair(self, state: SqlState) -> bool:
+        return self.config.repair_mode != "none" and state.get("attempt", 0) < self.config.max_repairs
+
+    def _after_validate(self, state: SqlState) -> str:
+        errs = state.get("validation_errors", [])
+        if not errs or errs[-1]["attempt"] != state.get("attempt", 0):
+            return "execute"
+        cat = ErrorCategory(errs[-1]["category"])
+        if cat == ErrorCategory.POLICY or not cat.recoverable:
+            return "clarify_or_fail"
+        return "repair" if self._can_repair(state) else "clarify_or_fail"
+
+    def _after_execute(self, state: SqlState) -> str:
+        if state.get("status") != "running":
+            return "clarify_or_fail"
+        if state.get("final_query_id") and state["results"][-1]["query_id"] == state["final_query_id"]:
+            return "verify_result"
+        cat = ErrorCategory(state["validation_errors"][-1]["category"])
+        if cat.recoverable and self._can_repair(state):
+            return "repair"
+        return "clarify_or_fail"
+
+    def _after_repair(self, state: SqlState) -> str:
+        return "clarify_or_fail" if state.get("status") != "running" else "validate"
+
+    def _build(self) -> StateGraph:
+        g = StateGraph(SqlState)
+        for name in ("resolve_intent", "retrieve_schema", "generate_sql", "validate", "execute",
+                     "repair", "verify_result", "clarify_or_fail"):
+            g.add_node(name, getattr(self, name))
+        g.add_edge(START, "resolve_intent")
+        g.add_conditional_edges("resolve_intent", self._after_intent, ["retrieve_schema", "clarify_or_fail"])
+        g.add_edge("retrieve_schema", "generate_sql")
+        g.add_conditional_edges("generate_sql", self._after_generate, ["validate", "clarify_or_fail"])
+        g.add_conditional_edges("validate", self._after_validate, ["execute", "repair", "clarify_or_fail"])
+        g.add_conditional_edges("execute", self._after_execute, ["verify_result", "repair", "clarify_or_fail"])
+        g.add_conditional_edges("repair", self._after_repair, ["validate", "clarify_or_fail"])
+        g.add_edge("verify_result", END)
+        g.add_edge("clarify_or_fail", END)
+        return g
+
+
+def _result_summary(r: QueryResult) -> dict[str, Any]:
+    return {"query_id": r.query_id, "sql": r.sql, "sql_hash": r.sql_hash, "ok": r.ok,
+            "columns": r.columns, "preview": r.rows[:PREVIEW_ROWS], "row_count": r.row_count,
+            "truncated": r.truncated, "duration_ms": r.duration_ms,
+            "error_category": r.error_category.value, "error_message": r.error_message,
+            "snapshot_id": r.snapshot_id, "result_checksum": r.result_checksum}
+
+
+def _sanitize(msg: str) -> str:
+    msg = re.sub(r"/[\w./-]+", "<path>", msg)
+    return msg[:400]
+
+
+def _json(obj: Any) -> str:
+    import json
+
+    return json.dumps(obj, default=str)
