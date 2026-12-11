@@ -52,8 +52,9 @@ class SafeExecutor:
     def execute(self, db_id: str, sql: str, budget: QueryBudget) -> QueryResult:
         entry = self.registry.get(db_id)
         qid = "q_" + uuid.uuid4().hex[:12]
+        snapshot_id = entry.snapshot_id or self.snapshots[db_id].data_snapshot_id
         base = dict(query_id=qid, db_id=db_id, dialect=entry.dialect, sql=sql, sql_hash=sql_hash(sql),
-                    snapshot_id=entry.snapshot_id)
+                    snapshot_id=snapshot_id)
         decision = self.policy(db_id).validate(sql)
         if not decision.allowed:
             return QueryResult(**base, error_category=decision.category, error_message=decision.message)
