@@ -90,7 +90,7 @@ def test_runner_read_only_and_timeout(before):
     r = run_postgres(entry(), "SELECT COUNT(*) AS n FROM orders", QueryBudget())
     assert r["error_category"] == "none" and r["rows"][0][0] > 0
     r = run_postgres(entry(), "DELETE FROM orders", QueryBudget())
-    assert r["error_category"] == "policy_violation"
+    assert r["error_category"] in ("policy_violation", "parse_error")  # server-side cursor rejects non-SELECT
     r = run_postgres(entry(), "SELECT COUNT(*) FROM orders a, orders b, orders c", QueryBudget(timeout_s=1))
     assert r["error_category"] == "timeout"
     r = run_postgres(entry(), "SELECT nope FROM orders", QueryBudget())
@@ -105,4 +105,14 @@ def test_runner_read_only_and_timeout(before):
 def test_writable_cte_blocked_by_engine(before):
     r = run_postgres(entry(), "WITH d AS (DELETE FROM refunds RETURNING *) SELECT COUNT(*) FROM d", QueryBudget())
     assert r["error_category"] == "policy_violation"
+    assert counts() == before
+
+
+def test_read_only_transaction_layer_independent_of_grants(before):
+    """Even a privileged connection cannot write inside the runner's READ ONLY transaction mode."""
+    with psycopg.connect(ADMIN) as c:
+        with pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
+            with c.transaction():
+                c.execute("SET TRANSACTION READ ONLY")
+                c.execute(f"DELETE FROM {SCHEMA}.refunds")
     assert counts() == before

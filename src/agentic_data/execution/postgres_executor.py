@@ -30,6 +30,7 @@ _SQLSTATE_MAP = {
     "55P03": "timeout",  # lock_not_available
     "25006": "policy_violation",  # read_only_sql_transaction
     "42501": "policy_violation",  # insufficient_privilege
+    "0A000": "policy_violation",  # e.g. DECLARE CURSOR with data-modifying WITH
 }
 
 
