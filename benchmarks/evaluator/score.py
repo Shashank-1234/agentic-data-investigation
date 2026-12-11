@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import multiprocessing as mp
 import sqlite3
 import subprocess
 import sys
@@ -26,6 +25,11 @@ OFFICIAL_REPO = ROOT / "data/raw/mini_dev_repo"
 OFFICIAL_COMMIT = "1c49a375e76c471e218564da3f4617513d33e371"
 DELIM = "\t----- bird -----\t"
 META_TIMEOUT = 30.0
+# The official scorer runs in an isolated interpreter; its bundled SQLite decides query plans and so
+# timeouts. Per-case scoring runs in the same pinned interpreter so the two stay reconciled.
+OFFICIAL_PYTHON = "3.11.15"
+OFFICIAL_ENV = ["uv", "run", "--isolated", "--no-project", "--python", OFFICIAL_PYTHON,
+                "--with", "func_timeout==4.3.5", "--with", "psycopg2-binary==2.9.10", "--with", "pymysql==1.1.1"]
 
 
 def load_gold(release: str | None = None) -> dict[int, dict]:
@@ -34,42 +38,27 @@ def load_gold(release: str | None = None) -> dict[int, dict]:
     return {r["question_id"]: r for r in map(json.loads, get(release).gold.read_text().splitlines())}
 
 
-def _exec_pair(args: tuple[str, str, str]) -> tuple[int, str]:
-    pred, gold, db_path = args
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro&immutable=1", uri=True)
-    try:
-        pr = conn.execute(pred).fetchall()
-        gr = conn.execute(gold).fetchall()
-        return (1 if set(pr) == set(gr) else 0), "ok"
-    except Exception as e:  # noqa: BLE001
-        return 0, f"error: {str(e)[:120]}"
-    finally:
-        conn.close()
-
-
-def _exec_with_timeout(args: tuple[str, str, str]) -> tuple[int, str]:
-    with mp.get_context("spawn").Pool(1) as pool:
-        res = pool.apply_async(_exec_pair, (args,))
-        try:
-            return res.get(timeout=META_TIMEOUT)
-        except mp.TimeoutError:
-            pool.terminate()
-            return 0, "timeout"
-
-
-def per_case(preds: dict[int, str], ids: list[int], gold: dict[int, dict], workers: int = 8) -> dict:
+def per_case(preds: dict[int, str], ids: list[int], gold: dict[int, dict], workers: int = 8,
+             env_info: dict | None = None) -> dict:
     jobs = []
     for qid in ids:
         g = gold[qid]
         db = g["db_id"]
         jobs.append((preds.get(qid) or "", g["SQL"], str(FIXTURES / db / f"{db}.sqlite")))
-    from concurrent.futures import ThreadPoolExecutor
+    import tempfile
 
-    # Threads each supervise one spawned process so a runaway query can be killed at the timeout.
-    with ThreadPoolExecutor(workers) as tp:
-        results = list(tp.map(_exec_with_timeout, jobs))
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(jobs, f)
+    proc = subprocess.run([*OFFICIAL_ENV, "python", str(Path(__file__).with_name("per_case_exec.py")), f.name,
+                           str(META_TIMEOUT), str(workers)], capture_output=True, text=True, timeout=7200)
+    Path(f.name).unlink(missing_ok=True)
+    if proc.returncode != 0:
+        raise SystemExit(f"per-case scoring failed: {proc.stderr[-2000:]}")
+    out = json.loads(proc.stdout.strip().splitlines()[-1])
+    if env_info is not None:
+        env_info.update(sqlite_version=out["sqlite_version"], python=out["python"])
     return {qid: {"ex": r[0], "status": r[1], "difficulty": gold[qid]["difficulty"],
-                  "db_id": gold[qid]["db_id"]} for qid, r in zip(ids, results)}
+                  "db_id": gold[qid]["db_id"]} for qid, r in zip(ids, out["results"])}
 
 
 def write_official_inputs(run_dir: Path, preds: dict[int, str], ids: list[int], gold: dict) -> Path:
@@ -111,9 +100,7 @@ def run_official(run_dir: Path, inputs: Path, n_cpus: int = 8) -> str:
         raise SystemExit(f"official scorer repo at {commit}, expected {OFFICIAL_COMMIT}")
     # Official layout expects db_root_path + db + '/' + db + '.sqlite'.
     cmd = [
-        "uv", "run", "--isolated", "--no-project", "--python", "3.11",
-        "--with", "func_timeout==4.3.5", "--with", "psycopg2-binary==2.9.10",
-        "--with", "pymysql==1.1.1",
+        *OFFICIAL_ENV,
         "python", "-u", "evaluation_ex.py",
         "--db_root_path", str(FIXTURES) + "/",
         "--predicted_sql_path", str(inputs / "predict.json"),
@@ -149,9 +136,13 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--release", default=None, help="default: the run manifest's release")
     args = ap.parse_args()
-    run_dir = args.run
+    run_dir = args.run.resolve()  # the official scorer runs from its own directory
     manifest = json.loads((run_dir / "manifest.json").read_text())
-    ids = manifest["question_ids"]
+    listed = manifest["question_ids"]
+    # The original Mini-Dev release repeats two entries verbatim (question_id 137 and 138: same
+    # question, same gold). Score each distinct question once, in both scorers.
+    ids = list(dict.fromkeys(listed))
+    duplicates = sorted({q for q in listed if listed.count(q) > 1})
     preds_rows = [json.loads(line) for line in (run_dir / "predictions.jsonl").read_text().splitlines()]
     preds = {r["question_id"]: (r.get("final_sql") or "") for r in preds_rows}
     missing = [q for q in ids if q not in preds]
@@ -160,7 +151,8 @@ def main() -> None:
         release = json.loads((args.run / "manifest.json").read_text()).get("release", "2026")
     gold = load_gold(release)
 
-    cases = per_case(preds, ids, gold, args.workers)
+    env_info: dict = {}
+    cases = per_case(preds, ids, gold, args.workers, env_info)
     n = len(ids)
     correct = sum(c["ex"] for c in cases.values())
     by_diff: dict[str, list[int]] = {}
@@ -169,11 +161,14 @@ def main() -> None:
     report = {
         "run_id": manifest.get("run_id"), "arm": manifest.get("arm"), "split": manifest.get("split"),
         "provider": manifest.get("model", {}).get("provider"),
-        "n_cases": n, "missing_predictions": missing,
+        "n_cases": n, "n_listed": len(listed), "duplicate_ids_scored_once": duplicates,
+        "missing_predictions": missing,
         "per_case_ex_correct": correct, "per_case_ex_pct": round(100 * correct / n, 2) if n else None,
         "by_difficulty": {k: {"n": len(v), "ex_pct": round(100 * sum(v) / len(v), 2)}
                           for k, v in sorted(by_diff.items())},
         "official": None,
+        "scoring_env": {**env_info, "meta_timeout_s": META_TIMEOUT,
+                        "note": "per-case and official scoring share this interpreter and SQLite build"},
     }
     if not args.skip_official:
         bad = check_gold_flattening(ids, gold)
