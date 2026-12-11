@@ -76,6 +76,17 @@ def test_render_substitutes_verified_and_strips_bare_numbers():
     assert missing == ["zz"] and "[unverified]" in text
 
 
+def test_render_drops_duplicate_unit_symbols():
+    reg = registry()
+    ops = [cell("q1", "net_revenue", {"month": "2025-11"}), cell("q1", "net_revenue", {"month": "2025-10"})]
+    claims = {"p": verify_claim(ClaimSpec(claim_id="p", label="", expression="pct_change", operands=ops), reg),
+              "d": verify_claim(ClaimSpec(claim_id="d", label="", expression="difference", unit="USD",
+                                          operands=ops), reg)}
+    text, _, _ = render_text("Revenue moved {p}% (${d}).", claims)
+    assert "%%" not in text and "$-$" not in text and "$$" not in text
+    assert text.count("%") == 1 and text.endswith("-$41,222.71).")
+
+
 def test_chart_from_evidence_only():
     reg = registry()
     spec, err = build_chart(ChartRequest(evidence_id="q2", mark="bar", x="region", y="delta", title="Change"), reg)

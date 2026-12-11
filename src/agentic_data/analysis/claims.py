@@ -185,13 +185,18 @@ def render_text(text: str, claims: dict[str, VerifiedClaim]) -> tuple[str, list[
 
     out, last = [], 0
     for m in _PLACEHOLDER.finditer(text):
-        out.append(strip_numbers(text[last:m.start()]))
+        before = strip_numbers(text[last:m.start()])
+        last = m.end()
         c = claims.get(m.group(1))
         if c is not None and c.verified and c.display:
-            out.append(c.display)
+            # the display already carries its unit: drop a duplicate "$" before or "%" after
+            if "$" in c.display[:2] and before.endswith("$"):
+                before = before[:-1]
+            if c.display.endswith("%") and text[last:last + 1] == "%":
+                last += 1
+            out += [before, c.display]
         else:
             missing.append(m.group(1))
-            out.append("[unverified]")
-        last = m.end()
+            out += [before, "[unverified]"]
     out.append(strip_numbers(text[last:]))
     return "".join(out), missing, stripped
