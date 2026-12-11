@@ -131,13 +131,23 @@ def main() -> None:
                                  f"only_{x}": only_x, f"only_{y}": only_y,
                                  "delta_pct_points": round(100 * (only_y - only_x) / len(ids), 2),
                                  "mcnemar_exact_p": round(mcnemar_exact(only_x, only_y), 4)})
+    recount = ROOT / "benchmarks/results/schema_tokens_heldout.json"
     if "A" in runs and "D" in runs:
-        pa, pd = runs["A"]["preds"], runs["D"]["preds"]
-        red = [100 * (1 - pd[q]["schema_tokens_exact"] / pa[q]["schema_tokens_exact"]) for q in ids
-               if pa[q].get("schema_tokens_exact") and pd[q].get("schema_tokens_exact")]
+        if args.prefix == "heldout" and recount.exists():  # exact recount (never estimated), see D29
+            rc = json.loads(recount.read_text())["arms"]
+            ta = {int(k): v for k, v in rc["A"]["per_question"].items()}
+            td = {int(k): v for k, v in rc["D"]["per_question"].items()}
+            for arm in ("A", "B", "D"):
+                if arm in report["arms"] and arm in rc:
+                    report["arms"][arm]["schema_tokens_exact_median"] = rc[arm]["median"]
+        else:
+            ta = {q: runs["A"]["preds"][q].get("schema_tokens_exact") for q in ids}
+            td = {q: runs["D"]["preds"][q].get("schema_tokens_exact") for q in ids}
+        red = [100 * (1 - td[q] / ta[q]) for q in ids if ta.get(q) and td.get(q)]
         report["schema_context_reduction"] = {
             "definition": "median over paired IDs of 100*(1 - D schema tokens / A schema tokens); schema "
                           "context only, Anthropic count_tokens (claude-haiku-5-5), same serializer",
+            "source": "benchmarks/results/schema_tokens_heldout.json" if recount.exists() else "run records",
             "paired_ids": len(red), "median_pct": round(statistics.median(red), 1),
             "p25_pct": round(nearest_rank(red, 0.25), 1), "p75_pct": round(nearest_rank(red, 0.75), 1),
             "A_full_context_truncated_cases": report["arms"]["A"]["retrieval_limitations"]}

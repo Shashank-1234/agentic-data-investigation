@@ -47,7 +47,7 @@
    "latency_s_p50": 2.8134,
    "latency_s_p95": 5.1155,
    "latency_note": "nearest-rank over 423 cases without replayed calls, concurrency 4",
-   "schema_tokens_exact_median": 2715,
+   "schema_tokens_exact_median": 2619,
    "retrieval_limitations": 0,
    "model": "claude-haiku-5-5",
    "prompt_hash": "3899e5f128ee"
@@ -97,7 +97,7 @@
    "latency_s_p50": null,
    "latency_s_p95": null,
    "latency_note": "42 cases replayed: latency not reported",
-   "schema_tokens_exact_median": 943,
+   "schema_tokens_exact_median": 892,
    "retrieval_limitations": 56,
    "model": "claude-haiku-5-5",
    "prompt_hash": "3899e5f128ee"
@@ -196,7 +196,7 @@
    "latency_s_p50": 3.138,
    "latency_s_p95": 6.1132,
    "latency_note": "nearest-rank over 422 cases without replayed calls, concurrency 4",
-   "schema_tokens_exact_median": 1015,
+   "schema_tokens_exact_median": 922,
    "retrieval_limitations": 56,
    "model": "claude-haiku-5-5",
    "prompt_hash": "3899e5f128ee"
@@ -307,10 +307,11 @@
  "notes": [],
  "schema_context_reduction": {
   "definition": "median over paired IDs of 100*(1 - D schema tokens / A schema tokens); schema context only, Anthropic count_tokens (claude-haiku-5-5), same serializer",
+  "source": "benchmarks/results/schema_tokens_heldout.json",
   "paired_ids": 423,
   "median_pct": 55.2,
   "p25_pct": 38.9,
-  "p75_pct": 69.7,
+  "p75_pct": 69.5,
   "A_full_context_truncated_cases": 0
  },
  "repair": {
