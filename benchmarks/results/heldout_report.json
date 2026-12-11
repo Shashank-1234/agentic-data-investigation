@@ -1,0 +1,464 @@
+{
+ "prefix": "heldout",
+ "n": 423,
+ "arms": {
+  "A": {
+   "official_ex_pct": 64.78,
+   "official_reconciled": true,
+   "per_case_ex": "274/423",
+   "by_difficulty": {
+    "challenging": {
+     "n": 85,
+     "ex_pct": 56.47
+    },
+    "moderate": {
+     "n": 211,
+     "ex_pct": 59.72
+    },
+    "simple": {
+     "n": 127,
+     "ex_pct": 78.74
+    }
+   },
+   "missing_predictions": 0,
+   "statuses": {
+    "failed": 1,
+    "succeeded": 422
+   },
+   "valid_sql_rate": 0.9976,
+   "scoring_env": {
+    "sqlite_version": "3.54.1",
+    "python": "3.11.15",
+    "meta_timeout_s": 30.0,
+    "note": "per-case and official scoring share this interpreter and SQLite build"
+   },
+   "run": "heldout_A_haiku",
+   "model_calls": 423,
+   "model_calls_per_question": 1.0,
+   "calls_replayed_from_identical_requests": 0,
+   "repaired_cases": 0,
+   "result_reviews": 0,
+   "reviews_kept": 0,
+   "input_tokens": 1656773,
+   "output_tokens": 227696,
+   "thinking_tokens": 98733,
+   "cost_usd_per_question_incl_replayed": 0.000661,
+   "actual_spend_usd_this_run": 0.280609,
+   "latency_s_p50": 2.8134,
+   "latency_s_p95": 5.1155,
+   "latency_note": "nearest-rank over 423 cases without replayed calls, concurrency 4",
+   "schema_tokens_exact_median": 2715,
+   "retrieval_limitations": 0,
+   "model": "claude-haiku-5-5",
+   "prompt_hash": "3899e5f128ee"
+  },
+  "B": {
+   "official_ex_pct": 61.94,
+   "official_reconciled": true,
+   "per_case_ex": "262/423",
+   "by_difficulty": {
+    "challenging": {
+     "n": 85,
+     "ex_pct": 48.24
+    },
+    "moderate": {
+     "n": 211,
+     "ex_pct": 56.4
+    },
+    "simple": {
+     "n": 127,
+     "ex_pct": 80.31
+    }
+   },
+   "missing_predictions": 0,
+   "statuses": {
+    "failed": 20,
+    "succeeded": 403
+   },
+   "valid_sql_rate": 0.9527,
+   "scoring_env": {
+    "sqlite_version": "3.54.1",
+    "python": "3.11.15",
+    "meta_timeout_s": 30.0,
+    "note": "per-case and official scoring share this interpreter and SQLite build"
+   },
+   "run": "heldout_B_haiku",
+   "model_calls": 423,
+   "model_calls_per_question": 1.0,
+   "calls_replayed_from_identical_requests": 42,
+   "repaired_cases": 0,
+   "result_reviews": 0,
+   "reviews_kept": 0,
+   "input_tokens": 902511,
+   "output_tokens": 251810,
+   "thinking_tokens": 120265,
+   "cost_usd_per_question_incl_replayed": 0.000511,
+   "actual_spend_usd_this_run": 0.199178,
+   "latency_s_p50": null,
+   "latency_s_p95": null,
+   "latency_note": "42 cases replayed: latency not reported",
+   "schema_tokens_exact_median": 943,
+   "retrieval_limitations": 56,
+   "model": "claude-haiku-5-5",
+   "prompt_hash": "3899e5f128ee"
+  },
+  "C": {
+   "official_ex_pct": 64.3,
+   "official_reconciled": true,
+   "per_case_ex": "272/423",
+   "by_difficulty": {
+    "challenging": {
+     "n": 85,
+     "ex_pct": 52.94
+    },
+    "moderate": {
+     "n": 211,
+     "ex_pct": 57.82
+    },
+    "simple": {
+     "n": 127,
+     "ex_pct": 82.68
+    }
+   },
+   "missing_predictions": 0,
+   "statuses": {
+    "failed": 3,
+    "succeeded": 420
+   },
+   "valid_sql_rate": 0.9929,
+   "scoring_env": {
+    "sqlite_version": "3.54.1",
+    "python": "3.11.15",
+    "meta_timeout_s": 30.0,
+    "note": "per-case and official scoring share this interpreter and SQLite build"
+   },
+   "run": "heldout_C_haiku",
+   "model_calls": 423,
+   "model_calls_per_question": 1.0,
+   "calls_replayed_from_identical_requests": 423,
+   "repaired_cases": 0,
+   "result_reviews": 0,
+   "reviews_kept": 0,
+   "input_tokens": 933693,
+   "output_tokens": 232218,
+   "thinking_tokens": 101590,
+   "cost_usd_per_question_incl_replayed": 0.000495,
+   "actual_spend_usd_this_run": 0.0,
+   "latency_s_p50": null,
+   "latency_s_p95": null,
+   "latency_note": "423 cases replayed: latency not reported",
+   "schema_tokens_exact_median": 1328,
+   "retrieval_limitations": 56,
+   "model": "claude-haiku-5-5",
+   "prompt_hash": "3899e5f128ee"
+  },
+  "D": {
+   "official_ex_pct": 65.96,
+   "official_reconciled": true,
+   "per_case_ex": "279/423",
+   "by_difficulty": {
+    "challenging": {
+     "n": 85,
+     "ex_pct": 55.29
+    },
+    "moderate": {
+     "n": 211,
+     "ex_pct": 59.72
+    },
+    "simple": {
+     "n": 127,
+     "ex_pct": 83.46
+    }
+   },
+   "missing_predictions": 0,
+   "statuses": {
+    "succeeded": 423
+   },
+   "valid_sql_rate": 1.0,
+   "scoring_env": {
+    "sqlite_version": "3.54.1",
+    "python": "3.11.15",
+    "meta_timeout_s": 30.0,
+    "note": "per-case and official scoring share this interpreter and SQLite build"
+   },
+   "run": "heldout_D_haiku",
+   "model_calls": 443,
+   "model_calls_per_question": 1.047,
+   "calls_replayed_from_identical_requests": 1,
+   "repaired_cases": 20,
+   "result_reviews": 17,
+   "reviews_kept": 3,
+   "input_tokens": 988950,
+   "output_tokens": 247240,
+   "thinking_tokens": 108641,
+   "cost_usd_per_question_incl_replayed": 0.000526,
+   "actual_spend_usd_this_run": 0.222789,
+   "latency_s_p50": 3.138,
+   "latency_s_p95": 6.1132,
+   "latency_note": "nearest-rank over 422 cases without replayed calls, concurrency 4",
+   "schema_tokens_exact_median": 1015,
+   "retrieval_limitations": 56,
+   "model": "claude-haiku-5-5",
+   "prompt_hash": "3899e5f128ee"
+  },
+  "E": {
+   "official_ex_pct": 64.54,
+   "official_reconciled": true,
+   "per_case_ex": "273/423",
+   "by_difficulty": {
+    "challenging": {
+     "n": 85,
+     "ex_pct": 52.94
+    },
+    "moderate": {
+     "n": 211,
+     "ex_pct": 58.29
+    },
+    "simple": {
+     "n": 127,
+     "ex_pct": 82.68
+    }
+   },
+   "missing_predictions": 0,
+   "statuses": {
+    "failed": 2,
+    "succeeded": 421
+   },
+   "valid_sql_rate": 0.9953,
+   "scoring_env": {
+    "sqlite_version": "3.54.1",
+    "python": "3.11.15",
+    "meta_timeout_s": 30.0,
+    "note": "per-case and official scoring share this interpreter and SQLite build"
+   },
+   "run": "heldout_E2_haiku",
+   "model_calls": 445,
+   "model_calls_per_question": 1.052,
+   "calls_replayed_from_identical_requests": 423,
+   "repaired_cases": 20,
+   "result_reviews": 17,
+   "reviews_kept": 6,
+   "input_tokens": 978877,
+   "output_tokens": 248712,
+   "thinking_tokens": 110597,
+   "cost_usd_per_question_incl_replayed": 0.000525,
+   "actual_spend_usd_this_run": 0.012765,
+   "latency_s_p50": null,
+   "latency_s_p95": null,
+   "latency_note": "423 cases replayed: latency not reported",
+   "schema_tokens_exact_median": 1290,
+   "retrieval_limitations": 56,
+   "model": "claude-haiku-5-5",
+   "prompt_hash": "3899e5f128ee"
+  }
+ },
+ "paired": [
+  {
+   "comparison": "D vs A",
+   "label": "full schema direct vs hybrid retrieval + FK closure + repair (headline)",
+   "n": 423,
+   "both_correct": 254,
+   "only_A": 20,
+   "only_D": 25,
+   "delta_pct_points": 1.18,
+   "mcnemar_exact_p": 0.5515
+  },
+  {
+   "comparison": "C vs A",
+   "label": "full schema vs hybrid retrieval, no repair",
+   "n": 423,
+   "both_correct": 254,
+   "only_A": 20,
+   "only_C": 18,
+   "delta_pct_points": -0.47,
+   "mcnemar_exact_p": 0.8714
+  },
+  {
+   "comparison": "C vs B",
+   "label": "dense vs hybrid retrieval, no repair",
+   "n": 423,
+   "both_correct": 248,
+   "only_B": 14,
+   "only_C": 24,
+   "delta_pct_points": 2.36,
+   "mcnemar_exact_p": 0.1433
+  },
+  {
+   "comparison": "D vs C",
+   "label": "repair effect on hybrid retrieval",
+   "n": 423,
+   "both_correct": 272,
+   "only_C": 0,
+   "only_D": 7,
+   "delta_pct_points": 1.65,
+   "mcnemar_exact_p": 0.0156
+  },
+  {
+   "comparison": "D vs E",
+   "label": "execution feedback vs blind resample at equal budget",
+   "n": 423,
+   "both_correct": 273,
+   "only_E": 0,
+   "only_D": 6,
+   "delta_pct_points": 1.42,
+   "mcnemar_exact_p": 0.0312
+  }
+ ],
+ "notes": [],
+ "schema_context_reduction": {
+  "definition": "median over paired IDs of 100*(1 - D schema tokens / A schema tokens); schema context only, Anthropic count_tokens (claude-haiku-5-5), same serializer",
+  "paired_ids": 423,
+  "median_pct": 55.2,
+  "p25_pct": 38.9,
+  "p75_pct": 69.7,
+  "A_full_context_truncated_cases": 0
+ },
+ "repair": {
+  "triggered_cases": 20,
+  "recovered (first wrong -> final correct)": 7,
+  "broken (first correct -> final wrong)": 0,
+  "unchanged_outcome": 13,
+  "cases": [
+   {
+    "question_id": 26,
+    "trigger": "unknown_column",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 99,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   },
+   {
+    "question_id": 116,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   },
+   {
+    "question_id": 344,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 415,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": true
+   },
+   {
+    "question_id": 563,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   },
+   {
+    "question_id": 581,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   },
+   {
+    "question_id": 595,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": true
+   },
+   {
+    "question_id": 640,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 683,
+    "trigger": "unknown_column",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 766,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": true
+   },
+   {
+    "question_id": 769,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   },
+   {
+    "question_id": 1014,
+    "trigger": "parse_error",
+    "first_attempt_correct": null,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 1166,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 1175,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 1179,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 1338,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 1350,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   },
+   {
+    "question_id": 1501,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": false,
+    "review_kept": false
+   },
+   {
+    "question_id": 1524,
+    "trigger": "empty_or_null_result",
+    "first_attempt_correct": false,
+    "final_correct": true,
+    "review_kept": false
+   }
+  ]
+ }
+}
