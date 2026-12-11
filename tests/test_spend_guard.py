@@ -116,6 +116,16 @@ def test_cache_replay_is_free_and_bypassable(ledger, tmp_path):
     assert fresh.generate("sys", MSG, SqlGeneration, CallBudget(4096)).parsed.sql == "SELECT 2"
 
 
+def test_resample_is_a_new_paid_sample_not_a_replay(ledger, tmp_path):
+    ad = adapter(ledger, tmp_path, [ok_response(), ok_response("SELECT 2")])
+    first = ad.generate("sys", MSG, SqlGeneration, CallBudget(4096))
+    resample = ad.generate("sys", MSG, SqlGeneration, CallBudget(4096, sample=1))
+    assert not resample.cached and resample.parsed.sql == "SELECT 2" and ad.client.parse_calls == 2
+    assert ledger.spent() == pytest.approx(first.cost_usd + resample.cost_usd)
+    again = ad.generate("sys", MSG, SqlGeneration, CallBudget(4096, sample=1))  # resume replays sample 1
+    assert again.cached and again.parsed.sql == "SELECT 2" and ad.client.parse_calls == 2
+
+
 def test_refuses_without_cap(tmp_path):
     led = SpendLedger(tmp_path / "nocap.sqlite")
     ad = adapter(led, tmp_path, [ok_response()])

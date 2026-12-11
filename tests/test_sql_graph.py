@@ -79,6 +79,7 @@ def test_resample_mode_sends_no_feedback(deps):
     s = a.run("toy", "q")
     assert s["status"] == "succeeded"
     assert m.calls[0]["messages"] == m.calls[1]["messages"]
+    assert m.calls[0]["sample"] == 0 and m.calls[1]["sample"] == 1  # independent sample, not a replay
 
 
 def test_no_repair_arm_fails_fast(deps):

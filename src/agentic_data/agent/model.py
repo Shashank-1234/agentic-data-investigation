@@ -23,6 +23,7 @@ T = TypeVar("T", bound=BaseModel)
 class CallBudget:
     max_output_tokens: int = 4096
     timeout_s: float = 60.0
+    sample: int = 0  # >0 asks for an independent sample of an identical request (never a cache replay of sample 0)
 
 
 @dataclass
@@ -169,7 +170,8 @@ class AnthropicAdapter:
         key = request_key({"model": self.model_id, "effort": self.config.effort,
                            "max_tokens": budget.max_output_tokens, "system": system, "messages": messages,
                            "schema": schema.__name__, "schema_json": schema.model_json_schema(),
-                           "fallbacks": self._use_fallbacks(), "ns": self.config.cache_namespace})
+                           "fallbacks": self._use_fallbacks(), "ns": self.config.cache_namespace,
+                           **({"sample": budget.sample} if budget.sample else {})})
         hit = self.cache.get(key)
         if hit is not None:
             self.ledger.log_replay(model_requested=self.model_id, request_hash=key, run_tag=self.run_tag,
@@ -296,7 +298,8 @@ class FakeModelAdapter:
 
     def generate(self, system: str, messages: list[dict[str, Any]], schema: type[T],
                  budget: CallBudget) -> ModelResponse:
-        self.calls.append({"system": system, "messages": messages, "schema": schema.__name__})
+        self.calls.append({"system": system, "messages": messages, "schema": schema.__name__,
+                           "sample": budget.sample})
         if callable(self.responder):
             out = self.responder(system, messages, schema)
         else:

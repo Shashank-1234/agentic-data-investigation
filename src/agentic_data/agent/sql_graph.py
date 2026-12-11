@@ -168,7 +168,8 @@ class SqlAgent:
                 "trace": self._event(state, "retrieve_schema", tables=res.tables,
                                      tokens=res.context.tokens, limitation=res.limitation)}
 
-    def _call_model(self, state: SqlState, messages: list[dict[str, Any]]) -> tuple[SqlGeneration | None, str | None]:
+    def _call_model(self, state: SqlState, messages: list[dict[str, Any]],
+                    sample: int = 0) -> tuple[SqlGeneration | None, str | None]:
         b = self._budget(state)
         self._last_usage = None  # set only when a model request was actually made
         try:
@@ -177,7 +178,7 @@ class SqlAgent:
             return None, f"budget:{e.reason}"
         resp = self.model.generate(sql_system(state["dialect"], self.config.benchmark), messages,
                                    SqlGeneration, CallBudget(self.config.max_output_tokens,
-                                                             max(1.0, b.remaining_s())))
+                                                             max(1.0, b.remaining_s()), sample))
         b.record_tokens(resp.input_tokens, resp.output_tokens, resp.cost_usd or 0.0)
         self._last_usage = (resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.served_by or resp.model_id,
                             resp.cost_usd, resp.thinking_tokens, resp.cached, resp.error)
@@ -267,7 +268,8 @@ class SqlAgent:
             messages = [*self._base_messages(state),
                         {"role": "assistant", "content": _json(prior)},
                         {"role": "user", "content": repair_msg}]
-        gen, err = self._call_model(state, messages)
+        # a resample repeats the identical request, so it must be drawn as a new sample
+        gen, err = self._call_model(state, messages, attempt if self.config.repair_mode == "resample" else 0)
         b = self._budget(state)
         upd: SqlState = {"attempt": attempt, "budget": b.to_state(), "review_pending": None,
                          "result_reviews": state.get("result_reviews", 0) + (1 if review else 0)}
