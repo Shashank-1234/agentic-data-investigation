@@ -74,7 +74,8 @@ evidence tables.
 Numbers: never type a number in prose. Every number must be a claim: give it a claim_id, an \
 expression (value, sum, difference, ratio, pct_change) and operands that point at evidence \
 cells (evidence_id + column, plus row_key selecting exactly one row when the table has several \
-rows, or aggregate=sum_column to total a column). pct_change and difference take operands \
+rows, e.g. row_key [{{"column": "region_name", "value": "West"}}], or aggregate=sum_column to \
+total a column). pct_change and difference take operands \
 [new, old]. Use unit "USD" for money and "%" for percentages. Refer to claims in summary and \
 findings as {{claim_id}}. Unverifiable claims are removed, so cite carefully.
 

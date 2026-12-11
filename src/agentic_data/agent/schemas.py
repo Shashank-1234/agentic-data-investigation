@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class SqlGeneration(BaseModel):
@@ -27,13 +27,32 @@ class ClaimSpec(BaseModel):
     period: str | None = None
 
 
+class RowKeyPart(BaseModel):
+    column: str = Field(description="Evidence column used to pick the row, e.g. region_name")
+    value: str | int | float | None = Field(description="Value that column has in the wanted row")
+
+
 class CellRef(BaseModel):
     evidence_id: str = Field(description="Evidence/query ID the value comes from")
     column: str
-    row_key: dict[str, str | int | float | None] | None = Field(
-        default=None, description="Column->value filter selecting exactly one row; null for 1-row results"
+    # A list of pairs, not a dict: structured outputs only accept closed objects, and an open
+    # dict is sent as an object with no allowed keys (the model could never fill it).
+    row_key: list[RowKeyPart] | None = Field(
+        default=None,
+        description="Column/value pairs selecting exactly one row when the evidence has several rows, "
+                    "e.g. [{\"column\": \"region_name\", \"value\": \"West\"}]; null for 1-row results",
     )
     aggregate: Literal["none", "sum_column"] = "none"
+
+    @field_validator("row_key", mode="before")
+    @classmethod
+    def _dict_row_key(cls, v: Any) -> Any:
+        if isinstance(v, dict):  # accept the {column: value} shorthand from API clients and tests
+            return [{"column": k, "value": val} for k, val in v.items()]
+        return v
+
+    def row_filter(self) -> dict[str, Any]:
+        return {p.column: p.value for p in self.row_key or []}
 
 
 ClaimSpec.model_rebuild()

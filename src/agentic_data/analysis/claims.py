@@ -75,12 +75,12 @@ def resolve_cell(ref: CellRef, registry: EvidenceRegistry) -> Decimal:
             raise ClaimError("cannot aggregate a truncated preview")
         rows = ev.rows
         if ref.row_key:
-            rows = tuple(r for r in rows if _row_match(r, cols, ref.row_key))
+            rows = tuple(r for r in rows if _row_match(r, cols, ref.row_filter()))
         if not rows:
             raise ClaimError("no rows to aggregate")
         return sum((_num(r[ci]) for r in rows), Decimal("0"))
     if ref.row_key:
-        matches = [r for r in ev.rows if _row_match(r, cols, ref.row_key)]
+        matches = [r for r in ev.rows if _row_match(r, cols, ref.row_filter())]
         if len(matches) != 1:
             if not matches and ev.truncated:
                 raise ClaimError("row not in truncated preview")
