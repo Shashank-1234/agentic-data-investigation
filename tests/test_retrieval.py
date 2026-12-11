@@ -122,3 +122,18 @@ def test_retriever_full_mode_and_token_cap_reports_omissions():
 def test_hashing_embedder_deterministic():
     e = HashingEmbedder()
     assert np.allclose(e.encode(["abc def"]), e.encode(["abc def"]))
+
+
+def test_glossary_referenced_columns_are_always_shown():
+    from agentic_data.types import GlossaryTerm
+    base = snap()
+    orders = Table(name="orders", columns=(*base.table("orders").columns,
+                                           Column(name="status", type="TEXT")))
+    s = base.model_copy(update={
+        "tables": tuple(orders if t.name == "orders" else t for t in base.tables),
+        "glossary": (GlossaryTerm(term="net revenue", definition="Sum of orders.net_amt over orders with "
+                                  "status = 'completed'", tables=("orders",),
+                                  sql_hint="SUM(orders.net_amt) WHERE orders.status = 'completed'"),)})
+    res = SchemaRetriever(s, HashingEmbedder()).retrieve(
+        "net revenue per sales territory name", RetrievalConfig(mode=RetrievalMode.HYBRID, k=3))
+    assert "status" in res.columns["orders"] and "status TEXT" in res.context.text

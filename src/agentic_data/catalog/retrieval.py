@@ -6,6 +6,8 @@ questions or answers are ever part of the corpus.
 
 from __future__ import annotations
 
+import re
+
 import time
 from dataclasses import dataclass, field
 from enum import Enum
@@ -19,6 +21,8 @@ from agentic_data.catalog.index import DenseIndex
 from agentic_data.catalog.join_graph import JoinGraph
 from agentic_data.catalog.lexical import LexicalIndex
 from agentic_data.types import SchemaHit, SchemaSnapshot
+
+_GLOSSARY_COL = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b")
 
 
 class RetrievalMode(str, Enum):
@@ -146,6 +150,17 @@ class SchemaRetriever:
             for t in g.tables:
                 if self.snapshot.table(t) and t not in tables:
                     tables.append(t)
+            # columns an authorized definition depends on (e.g. orders.status) are always shown
+            for tname, cname in _GLOSSARY_COL.findall(f"{g.definition} {g.sql_hint or ''}"):
+                tbl = self.snapshot.table(tname)
+                col = tbl.column(cname) if tbl else None
+                if col is None:
+                    continue
+                if tbl.name not in tables:
+                    tables.append(tbl.name)
+                cols.setdefault(tbl.name, [])
+                if col.name not in cols[tbl.name]:
+                    cols[tbl.name].append(col.name)
         pre = list(tables)
         unconnected: list[tuple[str, str]] = []
         if config.closure:
