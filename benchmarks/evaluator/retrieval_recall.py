@@ -53,6 +53,7 @@ def gold_entities(sql: str, snap: SchemaSnapshot) -> tuple[set[str], set[tuple[s
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--release", default=None)
     ap.add_argument("--split", default="dev")
     ap.add_argument("--modes", nargs="*", default=["dense", "lexical", "hybrid"])
     ap.add_argument("--k", type=int, default=12)
@@ -62,11 +63,14 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    splits = json.loads((ROOT / "benchmarks/manifests/bird_splits.json").read_text())
+    from benchmarks.datasets import get as get_release
+
+    rel = get_release(args.release)
+    splits = json.loads(rel.splits.read_text())
     ids = splits[args.split]
-    questions = {r["question_id"]: r for r in map(json.loads, (ROOT / "data/bird/questions.jsonl").read_text().splitlines())}
-    gold = load_gold()
-    registry = DatabaseRegistry.from_yaml(ROOT / "data/bird/registry.yaml", purpose="benchmark")
+    questions = {r["question_id"]: r for r in map(json.loads, rel.questions.read_text().splitlines())}
+    gold = load_gold(args.release)
+    registry = DatabaseRegistry.from_yaml(rel.registry, purpose="benchmark")
     embedder = make_embedder(args.embedder) if any(m in ("dense", "hybrid") for m in args.modes) else None
     store = CatalogStore(registry, ROOT / "data/catalog", embedder)
 
@@ -115,7 +119,7 @@ def main() -> None:
             "widened_cases": widened,
         }
         print(mode, json.dumps(report["modes"][mode]), flush=True)
-    out = args.out or ROOT / f"benchmarks/results/retrieval_recall_{args.split}.json"
+    out = args.out or ROOT / (f"benchmarks/results/retrieval_recall_{args.split}.json" if rel.name == "2026" else f"benchmarks/results/retrieval_recall_{rel.name}_{args.split}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1) + "\n")
 

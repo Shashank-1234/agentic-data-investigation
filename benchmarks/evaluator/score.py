@@ -21,7 +21,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GOLD = ROOT / "data/evaluator/bird/gold.jsonl"
 FIXTURES = ROOT / "data/fixtures/bird"
 OFFICIAL_REPO = ROOT / "data/raw/mini_dev_repo"
 OFFICIAL_COMMIT = "1c49a375e76c471e218564da3f4617513d33e371"
@@ -29,8 +28,10 @@ DELIM = "\t----- bird -----\t"
 META_TIMEOUT = 30.0
 
 
-def load_gold() -> dict[int, dict]:
-    return {r["question_id"]: r for r in map(json.loads, GOLD.read_text().splitlines())}
+def load_gold(release: str | None = None) -> dict[int, dict]:
+    from benchmarks.datasets import get
+
+    return {r["question_id"]: r for r in map(json.loads, get(release).gold.read_text().splitlines())}
 
 
 def _exec_pair(args: tuple[str, str, str]) -> tuple[int, str]:
@@ -146,6 +147,7 @@ def main() -> None:
     ap.add_argument("--run", type=Path, required=True)
     ap.add_argument("--skip-official", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--release", default=None, help="default: the run manifest's release")
     args = ap.parse_args()
     run_dir = args.run
     manifest = json.loads((run_dir / "manifest.json").read_text())
@@ -153,7 +155,10 @@ def main() -> None:
     preds_rows = [json.loads(line) for line in (run_dir / "predictions.jsonl").read_text().splitlines()]
     preds = {r["question_id"]: (r.get("final_sql") or "") for r in preds_rows}
     missing = [q for q in ids if q not in preds]
-    gold = load_gold()
+    release = args.release
+    if release is None and (args.run / "manifest.json").exists():
+        release = json.loads((args.run / "manifest.json").read_text()).get("release", "2026")
+    gold = load_gold(release)
 
     cases = per_case(preds, ids, gold, args.workers)
     n = len(ids)

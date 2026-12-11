@@ -31,9 +31,10 @@ def make_run(name: str, ids: list[int], preds: dict[int, str]) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--release", default=None)
     ap.add_argument("--controls", nargs="*", default=["gold_self", "shifted", "constant", "empty"])
     args = ap.parse_args()
-    gold = load_gold()
+    gold = load_gold(args.release)
     ids = sorted(gold)
     summary = {}
     for name in args.controls:
@@ -49,7 +50,7 @@ def main() -> None:
         else:
             preds = {}
         d = make_run(name, ids, preds)
-        subprocess.run([sys.executable, "-m", "benchmarks.evaluator.score", "--run", str(d)],
+        subprocess.run([sys.executable, "-m", "benchmarks.evaluator.score", "--run", str(d), "--release", args.release or "original"],
                        check=True, capture_output=True, cwd=ROOT)
         rep = json.loads((d / "score.json").read_text())
         summary[name] = {"per_case_ex_pct": rep["per_case_ex_pct"],
@@ -57,7 +58,7 @@ def main() -> None:
                          "reconciled": (rep["official"] or {}).get("reconciled"),
                          "gold_flattening_mismatches": (rep["official"] or {}).get("gold_flattening_mismatches")}
         print(name, summary[name], flush=True)
-    out = ROOT / "benchmarks/results/scorer_controls.json"
+    out = ROOT / ("benchmarks/results/scorer_controls.json" if args.release == "2026" else f"benchmarks/results/scorer_controls_{args.release or 'original'}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=1) + "\n")
 
