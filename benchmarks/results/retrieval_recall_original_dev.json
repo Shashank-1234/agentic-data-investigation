@@ -1,0 +1,58 @@
+{
+ "split": "dev",
+ "n": 75,
+ "k": 12,
+ "token_cap": 4000,
+ "embedder": "st:sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4",
+ "evidence_in_query": true,
+ "modes": {
+  "dense": {
+   "table_recall_pre_closure": 0.9278,
+   "table_recall_post_closure": 0.9711,
+   "all_gold_tables_present_rate": 0.9333,
+   "column_recall_post_closure": 0.9168,
+   "column_recall_n": 75,
+   "column_recall_excluded_unresolved": 0,
+   "join_path_coverage_multi_table": 0.9206,
+   "join_cases": 63,
+   "schema_tokens_median": 495,
+   "token_method": "estimate_chars_div_4",
+   "context_reduction_median": 0.5779,
+   "latency_ms_p50": 7.04,
+   "latency_ms_p95": 14.15,
+   "widened_cases": 9
+  },
+  "lexical": {
+   "table_recall_pre_closure": 0.9889,
+   "table_recall_post_closure": 1.0,
+   "all_gold_tables_present_rate": 1.0,
+   "column_recall_post_closure": 0.9713,
+   "column_recall_n": 75,
+   "column_recall_excluded_unresolved": 0,
+   "join_path_coverage_multi_table": 1.0,
+   "join_cases": 63,
+   "schema_tokens_median": 471,
+   "token_method": "estimate_chars_div_4",
+   "context_reduction_median": 0.5981,
+   "latency_ms_p50": 0.53,
+   "latency_ms_p95": 1.95,
+   "widened_cases": 9
+  },
+  "hybrid": {
+   "table_recall_pre_closure": 0.9778,
+   "table_recall_post_closure": 0.9956,
+   "all_gold_tables_present_rate": 0.9867,
+   "column_recall_post_closure": 0.9716,
+   "column_recall_n": 75,
+   "column_recall_excluded_unresolved": 0,
+   "join_path_coverage_multi_table": 0.9841,
+   "join_cases": 63,
+   "schema_tokens_median": 504,
+   "token_method": "estimate_chars_div_4",
+   "context_reduction_median": 0.5652,
+   "latency_ms_p50": 6.89,
+   "latency_ms_p95": 12.09,
+   "widened_cases": 9
+  }
+ }
+}
