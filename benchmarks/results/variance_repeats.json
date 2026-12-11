@@ -1,0 +1,41 @@
+{
+ "subset": "variance (40 dev questions)",
+ "model": "claude-haiku-5-5",
+ "arms": {
+  "A": {
+   "runs": [
+    "dev_A3_haiku",
+    "variance_A_r1_haiku",
+    "variance_A_r2_haiku"
+   ],
+   "ex_pct": [
+    55.0,
+    60.0,
+    57.5
+   ],
+   "mean": 57.5,
+   "sd": 2.5,
+   "questions_with_inconsistent_outcome": "4/40"
+  },
+  "D": {
+   "runs": [
+    "dev_D3_haiku",
+    "variance_D_r1_haiku",
+    "variance_D_r2_haiku"
+   ],
+   "ex_pct": [
+    60.0,
+    62.5,
+    70.0
+   ],
+   "mean": 64.2,
+   "sd": 5.2,
+   "questions_with_inconsistent_outcome": "7/40"
+  }
+ },
+ "D_minus_A_per_repeat": [
+  5.0,
+  2.5,
+  12.5
+ ]
+}
