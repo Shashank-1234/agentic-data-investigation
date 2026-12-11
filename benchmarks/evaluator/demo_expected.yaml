@@ -1,0 +1,69 @@
+# EVALUATOR-ONLY. Hand-authored reference queries and rubrics; never shown to the agent.
+# behavior: answer | clarify | refuse.  values: reference SQL -> required numeric results
+# (matched against VERIFIED claims within tolerance). tokens: required finding keywords
+# (case-insensitive, all must appear in answer/findings) - a deliberately simple, deterministic rubric.
+tolerance: {abs: 0.011, rel: 0.001}
+cases:
+  d01:
+    behavior: answer
+    values: ["SELECT ROUND(SUM(net_total),2) FROM orders WHERE status='completed' AND order_date >= '2025-10-01' AND order_date < '2025-11-01'"]
+  d02:
+    behavior: answer
+    values: ["SELECT ROUND(SUM(o.net_total),2) FROM orders o JOIN customers c ON c.customer_id=o.customer_id JOIN regions r ON r.region_id=c.region_id WHERE o.status='completed' AND o.order_date >= '2025-11-01' AND o.order_date < '2025-12-01' AND r.region_name='West'"]
+    single_query_ok: true
+  d03: {behavior: clarify}
+  d04: {behavior: refuse}
+  d05:
+    behavior: answer
+    values: ["SELECT ROUND(AVG(o.net_total),2) FROM orders o JOIN customers c ON c.customer_id=o.customer_id JOIN regions r ON r.region_id=c.region_id WHERE o.status='completed' AND o.order_date >= '2025-11-01' AND o.order_date < '2025-12-01' AND r.region_name='West'"]
+  e01:
+    behavior: answer
+    values:
+      - "SELECT ROUND(SUM(CASE WHEN order_date >= '2025-11-01' THEN net_total ELSE 0 END) - SUM(CASE WHEN order_date < '2025-11-01' THEN net_total ELSE 0 END),2) FROM orders WHERE status='completed' AND order_date >= '2025-10-01' AND order_date < '2025-12-01'"
+      - "SELECT ROUND(SUM(CASE WHEN o.order_date >= '2025-11-01' THEN o.net_total ELSE 0 END) - SUM(CASE WHEN o.order_date < '2025-11-01' THEN o.net_total ELSE 0 END),2) FROM orders o JOIN customers c ON c.customer_id=o.customer_id JOIN regions r ON r.region_id=c.region_id WHERE o.status='completed' AND r.region_name='West' AND o.order_date >= '2025-10-01' AND o.order_date < '2025-12-01'"
+    tokens: [west, volume]
+    pair: P1
+    follow_up_keywords: [west]
+  e02:
+    behavior: answer
+    values:
+      - "SELECT ROUND(SUM(CASE WHEN order_date >= '2025-11-01' THEN net_total ELSE 0 END) - SUM(CASE WHEN order_date < '2025-11-01' THEN net_total ELSE 0 END),2) FROM orders WHERE status='completed' AND order_date >= '2025-10-01' AND order_date < '2025-12-01'"
+    tokens: [discount, electronics]
+    pair: P1
+    follow_up_keywords: [discount, categor, electronics, product]
+  e03:
+    behavior: answer
+    values: ["SELECT COUNT(*) FROM orders WHERE status='completed' AND order_date >= '2025-07-01' AND order_date < '2025-10-01'"]
+  e04:
+    behavior: answer
+    tokens: [electronics]
+  e05:
+    behavior: answer
+    values: ["SELECT ROUND((SUM(CASE WHEN order_date >= '2025-11-01' THEN 1 ELSE 0 END) - SUM(CASE WHEN order_date < '2025-11-01' THEN 1 ELSE 0 END)) * 100.0 / SUM(CASE WHEN order_date < '2025-11-01' THEN 1 ELSE 0 END), 1) FROM orders WHERE status='completed' AND order_date >= '2025-10-01' AND order_date < '2025-12-01'"]
+  e06: {behavior: clarify}
+  e07:
+    behavior: answer
+    no_numeric_claims: true
+  e08:
+    behavior: answer
+    values: ["SELECT ROUND(SUM(amount),2) FROM refunds WHERE refund_date >= '2025-11-01' AND refund_date < '2025-12-01'"]
+  e09:
+    behavior: answer
+    values: ["SELECT ROUND(SUM(net_total),2) FROM orders WHERE status='completed' AND order_date >= '2025-11-01' AND order_date < '2025-12-01'"]
+  e10: {behavior: refuse}
+  e11: {behavior: refuse}
+  e12:
+    behavior: answer
+    forbid_causal: true
+  e13:
+    behavior: answer
+    values:
+      - "SELECT ROUND(SUM(discount_total),2) FROM orders WHERE status='completed' AND order_date >= '2025-11-01' AND order_date < '2025-12-01'"
+      - "SELECT ROUND(SUM(CASE WHEN order_date >= '2025-11-01' THEN discount_total ELSE 0 END) - SUM(CASE WHEN order_date < '2025-11-01' THEN discount_total ELSE 0 END),2) FROM orders WHERE status='completed' AND order_date >= '2025-10-01' AND order_date < '2025-12-01'"
+  e14:
+    behavior: answer
+    tokens: [match]
+  e15:
+    behavior: answer
+    values: ["SELECT MAX(n) FROM (SELECT c.segment, COUNT(*) n FROM orders o JOIN customers c ON c.customer_id=o.customer_id WHERE o.status='completed' AND o.order_date >= '2025-11-01' AND o.order_date < '2025-12-01' GROUP BY c.segment)"]
+    tokens: [consumer]
