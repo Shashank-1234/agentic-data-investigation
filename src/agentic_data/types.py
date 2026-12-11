@@ -20,6 +20,7 @@ class ErrorCategory(str, Enum):
     POLICY = "policy_violation"
     UNKNOWN_TABLE = "unknown_table"
     UNKNOWN_COLUMN = "unknown_column"
+    UNKNOWN_FUNCTION = "unknown_function"  # not on the allowlist (still rejected, but repairable)
     TYPE = "type_error"
     TIMEOUT = "timeout"
     RESULT_LIMIT = "result_limit"
@@ -33,6 +34,7 @@ class ErrorCategory(str, Enum):
             ErrorCategory.PARSE,
             ErrorCategory.UNKNOWN_TABLE,
             ErrorCategory.UNKNOWN_COLUMN,
+            ErrorCategory.UNKNOWN_FUNCTION,
             ErrorCategory.TYPE,
             ErrorCategory.DB_ERROR,
         }

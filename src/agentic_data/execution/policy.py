@@ -200,8 +200,11 @@ class SqlPolicy:
     def _check_function(self, node: exp.Func) -> PolicyDecision | None:
         if isinstance(node, exp.Anonymous):
             fname = str(node.this).lower()
-            if fname in _DENIED_FUNCTION_NAMES or fname not in _SAFE_ANONYMOUS[self.dialect]:
+            if fname in _DENIED_FUNCTION_NAMES:
                 return PolicyDecision.deny(ErrorCategory.POLICY, f"function not allowed: {fname}")
+            if fname not in _SAFE_ANONYMOUS[self.dialect]:  # fail closed, but a typo is repairable
+                return PolicyDecision.deny(ErrorCategory.UNKNOWN_FUNCTION,
+                                           f"unknown or unsupported function: {fname}")
             return None
         fname = node.sql_name().lower()
         if fname in _DENIED_FUNCTION_NAMES or type(node).__name__.lower() in _DENIED_FUNCTION_NAMES:
