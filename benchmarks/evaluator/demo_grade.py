@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sqlite3
 import statistics
@@ -123,8 +124,9 @@ def main() -> None:
             "queries_mean": round(statistics.mean(g["usage"].get("queries", 0) or 0 for g in gs), 2),
             "model_calls_mean": round(statistics.mean(g["usage"].get("model_calls", 0) or 0 for g in gs), 2),
             "tokens_total": sum((g["usage"].get("input_tokens", 0) or 0) + (g["usage"].get("output_tokens", 0) or 0) for g in gs),
-            "wall_s_p50": times[len(times) // 2] if times else None,
-            "wall_s_p95": times[max(0, int(len(times) * 0.95) - 1)] if times else None,
+            "wall_s_p50": times[max(0, math.ceil(0.50 * len(times)) - 1)] if times else None,
+            "wall_s_p95": times[max(0, math.ceil(0.95 * len(times)) - 1)] if times else None,
+            "latency_rule": "nearest-rank sorted[ceil(q*n)-1] over all attempted cases, failures included",
         }
     (args.run / "graded.json").write_text(json.dumps(graded, indent=1))
     (args.run / "summary.json").write_text(json.dumps(summary, indent=1))

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import platform
 import subprocess
 import sys
@@ -53,6 +54,12 @@ def resolve_ids(rel, split: str) -> list[int]:
         if split in sub:
             return list(sub[split]["ids"])
     raise SystemExit(f"unknown split/subset {split!r} for release {rel.name}")
+
+
+def nearest_rank(sorted_vals: list[float], q: float) -> float | None:
+    if not sorted_vals:
+        return None
+    return sorted_vals[max(0, math.ceil(q * len(sorted_vals)) - 1)]
 
 
 def fingerprint(d: dict[str, Any]) -> str:
@@ -197,6 +204,13 @@ def main() -> None:
             "retrieval_limitation": st.get("retrieval", {}).get("limitation"),
             "errors": st.get("validation_errors", []),
             "first_attempt_ok": bool(st.get("results")) and st["results"][0]["ok"],
+            "first_row_count": st["results"][0]["row_count"] if st.get("results") else None,
+            "final_row_count": next((r["row_count"] for r in st.get("results", [])
+                                     if r["query_id"] == st.get("final_query_id")), None),
+            "result_reviews": st.get("result_reviews", 0), "review_kept": bool(st.get("review_kept")),
+            "value_probes": sum(len(e.get("value_probes") or []) for e in st.get("trace", [])
+                                if e.get("node") == "repair"),
+            "first_sql": next((e.get("sql") for e in st.get("trace", []) if e.get("node") == "generate_sql"), None),
             "assumptions": (st.get("generation") or {}).get("assumptions"),
         }
 
@@ -241,7 +255,12 @@ def main() -> None:
         "input_tokens": sum(r.get("input_tokens", 0) for r in ran),
         "output_tokens": sum(r.get("output_tokens", 0) for r in ran),
         "thinking_tokens": sum(r.get("thinking_tokens", 0) for r in ran),
-        "latency_ms_p50": lat[len(lat) // 2] if lat else None,
+        "repaired_cases": sum(1 for r in ran if (r.get("attempts") or 0) > 0),
+        "result_reviews": sum(r.get("result_reviews", 0) for r in ran),
+        "reviews_kept": sum(1 for r in ran if r.get("review_kept")),
+        "latency_ms_p50": nearest_rank(lat, 0.50),
+        "latency_ms_p95": nearest_rank(lat, 0.95),
+        "latency_rule": "nearest-rank: sorted[ceil(q*n)-1], all finished cases",
         "latency_ms_max": lat[-1] if lat else None,
         "wall_s_this_invocation": round(time.monotonic() - t_start, 1),
     }
