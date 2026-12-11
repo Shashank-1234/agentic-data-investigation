@@ -159,6 +159,7 @@ class SqlAgent:
 
     def _call_model(self, state: SqlState, messages: list[dict[str, Any]]) -> tuple[SqlGeneration | None, str | None]:
         b = self._budget(state)
+        self._last_usage = None  # set only when a model request was actually made
         try:
             b.reserve_model_call()
         except BudgetExhausted as e:
@@ -167,7 +168,8 @@ class SqlAgent:
                                    SqlGeneration, CallBudget(self.config.max_output_tokens,
                                                              max(1.0, b.remaining_s())))
         b.record_tokens(resp.input_tokens, resp.output_tokens)
-        self._last_usage = (resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.model_id)
+        self._last_usage = (resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.served_by or resp.model_id,
+                            resp.cost_usd, resp.thinking_tokens, resp.cached, resp.error)
         if not resp.ok:
             return None, f"model:{resp.error}"
         return resp.parsed, None  # type: ignore[return-value]
@@ -182,7 +184,8 @@ class SqlAgent:
         if gen is None:
             status = "budget_exhausted" if err and err.startswith("budget") else "failed"
             return {"status": status, "stop_reason": err, "budget": b.to_state(),
-                    "trace": self._event(state, "generate_sql", error=err)}
+                    "trace": self._event(state, "generate_sql", error=err,
+                                         usage=getattr(self, "_last_usage", None))}
         return {"generation": gen.model_dump(), "candidate_sql": gen.sql.strip() or None,
                 "attempt": state.get("attempt", 0), "budget": b.to_state(),
                 "trace": self._event(state, "generate_sql", sql=gen.sql, assumptions=gen.assumptions,
@@ -248,7 +251,8 @@ class SqlAgent:
         if gen is None:
             status = "budget_exhausted" if err and err.startswith("budget") else "failed"
             return {"status": status, "stop_reason": err, "attempt": attempt, "budget": b.to_state(),
-                    "trace": self._event(state, "repair", attempt=attempt, error=err)}
+                    "trace": self._event(state, "repair", attempt=attempt, error=err,
+                                         usage=getattr(self, "_last_usage", None))}
         return {"generation": gen.model_dump(), "candidate_sql": gen.sql.strip() or None,
                 "attempt": attempt, "budget": b.to_state(),
                 "trace": self._event(state, "repair", attempt=attempt, mode=self.config.repair_mode,

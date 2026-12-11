@@ -152,7 +152,8 @@ class Investigator:
         resp = self.model.generate(system, [{"role": "user", "content": user}], schema,
                                    CallBudget(max_out, max(1.0, b.remaining_s())))
         b.record_tokens(resp.input_tokens, resp.output_tokens)
-        self._ctx.usage.append((resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.model_id))
+        self._ctx.usage.append((resp.input_tokens, resp.output_tokens, resp.latency_ms, resp.served_by or resp.model_id,
+                                resp.cost_usd, resp.thinking_tokens, resp.cached, resp.error))
         if not resp.ok:
             raise RuntimeError(f"model:{resp.error}")
         return resp.parsed
