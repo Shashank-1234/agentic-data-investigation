@@ -1,0 +1,26 @@
+{
+ "gold_self": {
+  "per_case_ex_pct": 99.6,
+  "official_ex_pct": 99.6,
+  "reconciled": true,
+  "gold_flattening_mismatches": []
+ },
+ "shifted": {
+  "per_case_ex_pct": 0.0,
+  "official_ex_pct": 0.0,
+  "reconciled": true,
+  "gold_flattening_mismatches": []
+ },
+ "constant": {
+  "per_case_ex_pct": 3.01,
+  "official_ex_pct": 3.01,
+  "reconciled": true,
+  "gold_flattening_mismatches": []
+ },
+ "empty": {
+  "per_case_ex_pct": 0.0,
+  "official_ex_pct": 0.0,
+  "reconciled": true,
+  "gold_flattening_mismatches": []
+ }
+}
