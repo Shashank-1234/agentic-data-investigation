@@ -2,7 +2,14 @@
 
 A database-grounded analytical assistant. It answers a business question with a single safe SQL query, or runs a bounded multi-query investigation. Every query it runs is kept as evidence, and every number it shows is checked against those results.
 
-**Status (2026-12-10):** the system, security layers, evaluators, demo and a global spend guard are built and tested with a scripted fake model. **No live-model results exist yet:** the authorized $5 Haiku 5.5 pilot is ready but blocked, because the API account has no credits (see [Remaining work](#remaining-work)).
+**Status (2026-12-11):** built, checked end to end with live models (CLI, HTTP API, PostgreSQL demo, BIRD harness), frozen (`frozen-v1`), and evaluated on the BIRD Mini-Dev held-out split and the investigation suite. Full results, paired tests and caveats: [`docs/benchmark_report.md`](docs/benchmark_report.md). Total API spend $3.07 of a $5 cap (ledger, conservative).
+
+| Headline (Haiku 5.5) | Result |
+|---|---|
+| BIRD Mini-Dev held-out, 423 distinct questions, official EX | full pipeline (D) **66.0%** vs full-schema direct (A) **64.8%**; +1.2 points, **not significant** (exact McNemar p=0.55) |
+| Execution-guided repair, same first attempts (D vs C) | +1.65 points, p=0.016 (7 recovered, 0 broken) |
+| Schema context, median paired reduction (exact tokens) | **55.2%** |
+| Investigation suite, 15 frozen PostgreSQL scenarios | adaptive I2 **80.0%** = fixed I1 **80.0%** task success; I2 p95 latency **36.1 s** |
 
 ## What is here
 
@@ -13,7 +20,7 @@ A database-grounded analytical assistant. It answers a business question with a 
 | Safe execution | `src/agentic_data/execution` | SQLGlot AST policy (fail-closed functions, no system catalogs, CTE-shadow rejection). SQLite: isolated `-I` subprocess, immutable read-only URI, authorizer, deadline, row/byte caps. Postgres: `analyst_ro` role, `READ ONLY` transaction, statement/lock timeouts, streaming caps |
 | Investigation | `src/agentic_data/analysis` | I0 one-shot / I1 fixed plan / I2 adaptive plan↔investigate loop. Evidence registry, typed numeric claims checked with `Decimal`, declarative charts |
 | Service + UI | `src/agentic_data/api`, `web/` | FastAPI: sessions, SSE progress, clarify, cancel, CSV export, rate limits. Static UI with evidence chips |
-| Benchmark | `benchmarks/` | BIRD Mini-Dev SQLite (2026 update) preparation, frozen splits, arms A–E runner, official scorer wrapper, controls, retrieval recall |
+| Benchmark | `benchmarks/` | BIRD Mini-Dev SQLite (original release; 2026 update secondary) preparation, frozen splits, resumable arms A–E runner, official scorer wrapper, controls, retrieval recall, report builder, live repair check |
 | Demo data | `fixtures/commerce` | Synthetic commerce DB with two paired November-2025 scenarios (West volume drop vs. Electronics discounting). Glossary defines net revenue |
 
 Design decisions and deviations from the spec are listed in [`docs/decisions.md`](docs/decisions.md).
@@ -58,7 +65,11 @@ uv run bi controls --release original  # scorer validation controls (no model)
 uv run bi recall --release original --split dev   # schema-retrieval recall (no model)
 ```
 
-## Measured so far (no model involved)
+## Live-model results
+
+See [`docs/benchmark_report.md`](docs/benchmark_report.md). Committed evidence: `benchmarks/results/heldout_report.json` (arms, paired tests, repair), `heldout_cases/*.jsonl` (per-case), `schema_tokens_heldout.json`, `retrieval_recall_original_heldout.json`, `variance_repeats.json`, `live_repair_check.json`, `demo_eval_final/` (Haiku) and `demo_eval_sonnet/` (Sonnet), plus `benchmarks/manifests/frozen_v1.json`.
+
+## Measured without a model
 
 Primary benchmark: **BIRD Mini-Dev SQLite, original 500 SELECT-only release** (148 simple / 250 moderate / 102 challenging, 11 databases).
 
@@ -82,18 +93,17 @@ Primary benchmark: **BIRD Mini-Dev SQLite, original 500 SELECT-only release** (1
   | hybrid (declared default) | 0.978 → 0.996 | 0.987 | 0.972 | 56.5% |
 
   *Estimated at chars/4 and measured against the full rendered schema. This is not the resume `sqlContext` metric, which needs the provider tokenizer on evaluated question pairs.
-- **Tests:** fake model, the spend guard, and security tests (172 locally, plus 23 Postgres role/runner tests against PostgreSQL 17.12). CI runs them all.
+- **Tests:** fake model, the spend guard, schema contracts and security tests (194 locally, plus 24 Postgres role/runner tests against PostgreSQL 17). CI runs them all.
 - The 2026 revision (secondary, `--release 2026`) has its own committed checks: scorer controls, and dev recall in `benchmarks/results/retrieval_recall_dev.json`.
 
 Fake-model runs (`provider: fake`) only check the harness, and they're labeled that way in every manifest. They aren't model results.
 
 ## Remaining work
 
-1. **Live-model evaluation is blocked: the Console account has no API credits.** The free token-count endpoint returns "credit balance is too low", so $0 has been spent. With credits, the authorized plan is: `pilot5` on `claude-haiku-5-5`, arms A vs D, under a $5 global cap. Nothing larger runs without owner approval.
-2. After the pilot: the 25-question smoke split, then the frozen held-out run, variance repeats, and the demo I0/I1/I2 evaluation. Each needs owner approval.
-3. Held-out retrieval recall is computed once, together with the final held-out run.
-4. Independent human review of insight quality for demo investigations.
-5. Public deployment isn't done, and it isn't authorized. The repo is private.
+1. Insight quality of investigation answers has not been reviewed by an independent human; the deterministic rubric does not score it.
+2. The adaptive planner does not outperform the fixed workflow on the 15-scenario suite, and did not achieve the paired driver-shift follow-up (0/2). A larger scenario set and planner work are needed before claiming an adaptive advantage.
+3. I2 reports a declined system-catalog request as `incomplete` rather than `refused` (scored as a failure by the frozen rubric).
+4. Public deployment isn't done, and it isn't authorized. The repo is private.
 
 ## Data and licences
 
