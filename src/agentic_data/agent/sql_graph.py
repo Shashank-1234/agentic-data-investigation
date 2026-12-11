@@ -70,21 +70,21 @@ class GraphConfig:
     repair_mode: Literal["feedback", "resample", "none"] = "feedback"
     benchmark: bool = False
     limits: BudgetLimits = field(default_factory=BudgetLimits)
-    max_output_tokens: int = 2048
+    max_output_tokens: int = 8192  # adaptive thinking counts toward max_tokens
     result_rows: int = 200
 
 
 ARMS: dict[str, GraphConfig] = {
     "A": GraphConfig(RetrievalConfig(mode=RetrievalMode.FULL, token_cap=16_000), 0, "none", True,
-                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=48_000, wall_s=120, db_timeout_s=30)),
     "B": GraphConfig(RetrievalConfig(mode=RetrievalMode.DENSE), 0, "none", True,
-                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=48_000, wall_s=120, db_timeout_s=30)),
     "C": GraphConfig(RetrievalConfig(mode=RetrievalMode.HYBRID), 0, "none", True,
-                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+                     BudgetLimits(max_model_calls=1, max_queries=1, max_tokens=48_000, wall_s=120, db_timeout_s=30)),
     "D": GraphConfig(RetrievalConfig(mode=RetrievalMode.HYBRID), 2, "feedback", True,
-                     BudgetLimits(max_model_calls=3, max_queries=3, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+                     BudgetLimits(max_model_calls=3, max_queries=3, max_tokens=48_000, wall_s=120, db_timeout_s=30)),
     "E": GraphConfig(RetrievalConfig(mode=RetrievalMode.HYBRID), 2, "resample", True,
-                     BudgetLimits(max_model_calls=3, max_queries=3, max_tokens=24_000, wall_s=120, db_timeout_s=30)),
+                     BudgetLimits(max_model_calls=3, max_queries=3, max_tokens=48_000, wall_s=120, db_timeout_s=30)),
 }
 
 
