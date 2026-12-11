@@ -117,7 +117,8 @@ def create_app(settings: Settings | None = None, model: ModelAdapter | None = No
 
     @app.get("/healthz")
     def health() -> dict[str, Any]:
-        return {"ok": True, "model_configured": st.model is not None}
+        creds = getattr(st.model, "has_credentials", lambda: st.model is not None)()
+        return {"ok": True, "model_configured": bool(st.model is not None and creds)}
 
     @app.post("/session")
     def new_session(response: Response) -> dict[str, str]:

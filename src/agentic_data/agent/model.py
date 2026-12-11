@@ -88,6 +88,11 @@ class AnthropicAdapter:
         self._anthropic = anthropic
         self.client = client or anthropic.Anthropic()
 
+    def has_credentials(self) -> bool:
+        """Best-effort: an API key or auth token resolved by the SDK. Profile-based sign-in may
+        still work without either; a failed call is reported as authentication_error."""
+        return bool(getattr(self.client, "api_key", None) or getattr(self.client, "auth_token", None))
+
     def generate(self, system: str, messages: list[dict[str, Any]], schema: type[T],
                  budget: CallBudget) -> ModelResponse:
         a = self._anthropic
@@ -118,6 +123,10 @@ class AnthropicAdapter:
             return self._error(t0, f"api_status_{e.status_code}")
         except a.APIConnectionError:
             return self._error(t0, "connection_error")
+        except TypeError as e:  # SDK raises TypeError when no credentials can be resolved
+            if "authentication" in str(e).lower():
+                return self._error(t0, "authentication_error: no API credentials configured")
+            raise
         latency = (time.monotonic() - t0) * 1000
         usage = getattr(resp, "usage", None)
         in_tok = int(getattr(usage, "input_tokens", 0) or 0)
