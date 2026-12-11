@@ -197,3 +197,18 @@ def test_stale_reservation_charged_at_worst_case(ledger):
     assert ledger.remaining() == pytest.approx(0.99)
     assert ledger.settle_stale(older_than_s=-1) == 1
     assert ledger.spent() == pytest.approx(0.01) and ledger.reserved() == 0
+
+
+def test_account_errors_from_token_count_stop_before_any_paid_call(ledger, tmp_path):
+    req = httpx.Request("POST", "https://api.anthropic.com/v1/messages/count_tokens")
+    err = anthropic.BadRequestError("Your credit balance is too low to access the Anthropic API.",
+                                    response=httpx.Response(400, request=req), body=None)
+    ad = adapter(ledger, tmp_path, [ok_response()])
+
+    def bad_count(**kw):
+        raise err
+
+    ad.client.messages.count_tokens = bad_count
+    r = ad.generate("sys", MSG, SqlGeneration, CallBudget(4096))
+    assert r.error.startswith("no_credits") and ad.client.parse_calls == 0
+    assert ledger.reserved() == 0 and ledger.spent() == 0

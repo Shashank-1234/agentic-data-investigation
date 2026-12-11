@@ -146,11 +146,16 @@ class AnthropicAdapter:
         Falls back to a deliberately pessimistic chars/2 estimate if counting fails."""
         schema_pad = (len(json.dumps(schema.model_json_schema())) // 2 + 300) if schema else 0
         try:
-            r = self.client.messages.count_tokens(model=self.model_id, system=system, messages=messages)
+            kw: dict[str, Any] = {"system": system} if system else {}
+            r = self.client.messages.count_tokens(model=self.model_id, messages=messages, **kw)
             return int(r.input_tokens) + schema_pad
-        except Exception:  # noqa: BLE001
-            chars = len(system) + sum(len(json.dumps(m.get("content"), default=str)) for m in messages)
-            return chars // 2 + schema_pad + 500
+        except self._anthropic.APIStatusError as e:
+            if e.status_code not in RETRYABLE_STATUS:
+                raise  # account/request problems (no credits, auth, bad request) must surface
+        except Exception:  # noqa: BLE001 - transient: fall back to a pessimistic estimate
+            pass
+        chars = len(system) + sum(len(json.dumps(m.get("content"), default=str)) for m in messages)
+        return chars // 2 + schema_pad + 500
 
     def _use_fallbacks(self) -> bool:
         return self.config.use_fallbacks and self.model_id in FALLBACK_MODELS
@@ -176,7 +181,15 @@ class AnthropicAdapter:
                                       output_config={"effort": self.config.effort}, timeout=budget.timeout_s)
         last_err = "no_attempt"
         for attempt in range(1, self.max_attempts + 1):
-            n_in = self.count_tokens(system, messages, schema)
+            try:
+                n_in = self.count_tokens(system, messages, schema)
+            except a.APIStatusError as e:  # not sent, not billed
+                msg = getattr(e, "message", str(e))
+                if "credit balance" in msg.lower():
+                    return self._error(t0, "no_credits: account credit balance too low", attempt)
+                if isinstance(e, a.AuthenticationError):
+                    return self._error(t0, "authentication_error", attempt)
+                return self._error(t0, f"count_tokens_error: api_status_{e.status_code}", attempt)
             try:
                 worst = self.ledger.pricing.worst_case(self.model_id, n_in, budget.max_output_tokens)
                 rid = self.ledger.reserve(self.model_id, worst, self.run_tag)
