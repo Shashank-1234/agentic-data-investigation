@@ -57,7 +57,15 @@ def stratified_pick(rows: list[dict], n: int, salt: str) -> list[int]:
 
 
 def main() -> None:
-    rows = [json.loads(line) for line in (ROOT / "data/bird/questions.jsonl").read_text().splitlines()]
+    import argparse
+
+    from benchmarks.datasets import get as get_release
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--release", default=None)
+    args = ap.parse_args()
+    rel = get_release(args.release)
+    rows = [json.loads(line) for line in rel.questions.read_text().splitlines()]
     dev = stratified_pick(rows, N_DEV, "dev")
     dev_rows = [r for r in rows if r["question_id"] in set(dev)]
     smoke = stratified_pick(dev_rows, N_SMOKE, "smoke")
@@ -73,7 +81,10 @@ def main() -> None:
                 c[r["difficulty"]] += 1
         return dict(c)
     out["difficulty_counts"] = {k: diffs(out[k]) for k in ("dev", "smoke", "variance", "heldout")}
-    path = ROOT / "benchmarks/manifests/bird_splits.json"
+    out["release"] = rel.name
+    path = rel.splits
+    if path.exists():
+        raise SystemExit(f"{path} already exists: splits are frozen; refusing to overwrite")
     path.write_text(json.dumps(out, indent=1) + "\n")
     print({k: len(out[k]) for k in ("dev", "smoke", "variance", "heldout")}, out["difficulty_counts"])
 
