@@ -123,6 +123,12 @@ def main() -> None:
             "adaptive_follow_up_pairs": f"{sum(1 for p in pairs.values() if p and all(g.get('follow_up_relevant') and g['success'] for g in p))}/{len(pairs)}",
             "queries_mean": round(statistics.mean(g["usage"].get("queries", 0) or 0 for g in gs), 2),
             "model_calls_mean": round(statistics.mean(g["usage"].get("model_calls", 0) or 0 for g in gs), 2),
+            "cost_usd_total": round(sum(g["usage"].get("cost_usd", 0) or 0 for g in gs), 6),
+            "cost_usd_per_success": (round(sum(g["usage"].get("cost_usd", 0) or 0 for g in gs)
+                                           / sum(g["success"] for g in gs), 6) if any(g["success"] for g in gs) else None),
+            "cached_model_calls": sum(g["usage"].get("cached_calls", 0) or 0 for g in gs),
+            "thinking_tokens": sum(g["usage"].get("thinking_tokens", 0) or 0 for g in gs),
+            "harness_or_model_errors": sum(1 for g in gs if g["status"] in ("harness_error", "failed")),
             "tokens_total": sum((g["usage"].get("input_tokens", 0) or 0) + (g["usage"].get("output_tokens", 0) or 0) for g in gs),
             "wall_s_p50": times[max(0, math.ceil(0.50 * len(times)) - 1)] if times else None,
             "wall_s_p95": times[max(0, math.ceil(0.95 * len(times)) - 1)] if times else None,
