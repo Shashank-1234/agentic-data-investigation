@@ -33,6 +33,8 @@ HF_REPO = "birdsql/bird_mini_dev"
 HF_REVISION = "5b256b5a9c17478f06ed6912612e9a14d17065c8"
 EXPECTED_JSONL_SHA256 = "926af2a0d1b47e5d0d15a7aa8a34d4721007f4550a881555b6a89496b54a2606"
 ZIP_URL = "https://bird-bench.oss-cn-beijing.aliyuncs.com/minidev.zip"
+# Original release questions/gold as shipped inside minidev.zip (MINIDEV/mini_dev_sqlite.json)
+EXPECTED_ORIGINAL_JSON_SHA256 = "4ba5fa8de55856222f484d380d2ba872b380bf79d825de70478e2120cb0fc43b"
 
 
 def sha256(path: Path) -> str:
@@ -90,18 +92,40 @@ def main() -> None:
                     default=ROOT / "data/raw/minidev_zip/extracted/minidev/MINIDEV")
     ap.add_argument("--zip-file", type=Path, default=ROOT / "data/raw/minidev_zip/minidev.zip")
     ap.add_argument("--out", type=Path, default=ROOT / "data")
+    ap.add_argument("--release", choices=["original", "2026"], default="original")
     args = ap.parse_args()
+    from benchmarks.datasets import get as get_release
 
-    jsonl = args.hf_dir / "data/mini_dev_sqlite.jsonl"
-    got = sha256(jsonl)
-    if got != EXPECTED_JSONL_SHA256:
-        raise SystemExit(f"questions checksum mismatch: {got}")
-    rows = [json.loads(line) for line in jsonl.read_text().splitlines() if line.strip()]
+    rel = get_release(args.release)
+    if args.release == "original":
+        src_file = args.zip_dir / "mini_dev_sqlite.json"
+        got = sha256(src_file)
+        if got != EXPECTED_ORIGINAL_JSON_SHA256:
+            raise SystemExit(f"original questions checksum mismatch: {got}")
+        rows = json.loads(src_file.read_text())
+        official_gold = args.zip_dir / "mini_dev_sqlite_gold.sql"
+        gold_lines = [ln.rstrip("\n").rsplit("\t", 1) for ln in official_gold.read_text().splitlines() if ln.strip()]
+        mism = [r["question_id"] for r, (gsql, gdb) in zip(rows, gold_lines)
+                if " ".join(r["SQL"].split()) != " ".join(gsql.split()) or r["db_id"] != gdb]
+        if len(gold_lines) != len(rows) or mism:
+            raise SystemExit(f"original JSON SQL differs from official gold file: {mism[:5]}")
+        source = {"origin": "minidev.zip MINIDEV/mini_dev_sqlite.json", "sha256": got,
+                  "official_gold_file": "MINIDEV/mini_dev_sqlite_gold.sql", "official_gold_sha256": sha256(official_gold),
+                  "json_sql_equals_official_gold_after_whitespace_flattening": True}
+    else:
+        jsonl = args.hf_dir / "data/mini_dev_sqlite.jsonl"
+        got = sha256(jsonl)
+        if got != EXPECTED_JSONL_SHA256:
+            raise SystemExit(f"questions checksum mismatch: {got}")
+        rows = [json.loads(line) for line in jsonl.read_text().splitlines() if line.strip()]
+        source = {"hf_repo": HF_REPO, "revision": HF_REVISION, "file": "data/mini_dev_sqlite.jsonl",
+                  "sha256": got, "upstream_release": "Mini-Dev 1024 / colleague_review_fixes_20261025"}
     assert len(rows) == 500, len(rows)
 
     fixtures = args.out / "fixtures/bird"
     bird_dir = args.out / "bird"
-    eval_dir = args.out / "evaluator/bird"
+    eval_dir = rel.gold.parent
+    rel.questions.parent.mkdir(parents=True, exist_ok=True)
     for d in (fixtures, bird_dir / "descriptions", eval_dir):
         d.mkdir(parents=True, exist_ok=True)
 
@@ -128,7 +152,7 @@ def main() -> None:
         })
     (bird_dir / "registry.yaml").write_text(yaml.safe_dump(registry, sort_keys=False))
 
-    with open(bird_dir / "questions.jsonl", "w") as qf, open(eval_dir / "gold.jsonl", "w") as gf:
+    with open(rel.questions, "w") as qf, open(rel.gold, "w") as gf:
         for r in rows:
             qf.write(json.dumps({k: r[k] for k in ("question_id", "db_id", "question", "evidence",
                                                    "difficulty")}) + "\n")
@@ -153,11 +177,10 @@ def main() -> None:
     for r in rows:
         difficulty[r["difficulty"]] = difficulty.get(r["difficulty"], 0) + 1
     manifest = {
-        "dataset": "BIRD Mini-Dev SQLite (500 SELECT-only), 2026 update",
+        "dataset": rel.label,
+        "release": args.release,
         "license": "CC BY-SA 4.0",
-        "questions_source": {"hf_repo": HF_REPO, "revision": HF_REVISION,
-                             "file": "data/mini_dev_sqlite.jsonl", "sha256": got,
-                             "upstream_release": "Mini-Dev 1024 / colleague_review_fixes_20261025"},
+        "questions_source": source,
         "databases_source": {"url": ZIP_URL,
                              "zip_sha256": sha256(args.zip_file) if args.zip_file.exists() else None,
                              "databases": db_meta},
@@ -168,7 +191,7 @@ def main() -> None:
         "evidence_policy": "dataset-provided evidence fed to all primary arms",
         "gold_self_check": {"executed": len(rows), "errors": errors, "empty_results": empty},
     }
-    mpath = ROOT / "benchmarks/manifests/bird_minidev_sqlite.json"
+    mpath = rel.manifest
     mpath.write_text(json.dumps(manifest, indent=1) + "\n")
     print(json.dumps({"questions": len(rows), "dbs": len(db_ids), "gold_errors": len(errors),
                       "gold_empty": len(empty), "manifest": str(mpath.relative_to(ROOT))}))
